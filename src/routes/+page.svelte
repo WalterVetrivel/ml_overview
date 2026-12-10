@@ -5,17 +5,18 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import User from '@lucide/svelte/icons/user';
 	import Clock from '@lucide/svelte/icons/clock';
+	import Gauge from '@lucide/svelte/icons/gauge';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Page from '#lib/components/shell/Page.svelte';
 	import GlassCard from '#lib/components/ui/GlassCard.svelte';
 	import LinkButton from '#lib/components/ui/LinkButton.svelte';
 	import XYChart from '#lib/components/charts/XYChart.svelte';
-	import PrinterIllustration from '#lib/components/illustrations/PrinterIllustration.svelte';
+	import ChipIllustration from '#lib/components/illustrations/ChipIllustration.svelte';
 	import { pages } from '#lib/content/pages.ts';
 	import { pageHref } from '#lib/paths.ts';
 
-	const [home, whatIsMl, data, models, playground, resources, about] = pages;
+	const [home, whatIsMl, data, models, evaluate, playground, resources, about] = pages;
 
 	const paths = [
 		{
@@ -34,42 +35,48 @@
 			link: models,
 			icon: ChartSpline,
 			tone: 'orange' as const,
-			text: 'How models learn to predict numbers and categories, and how to tell if they are good.'
+			text: 'How models learn to predict numbers and categories, find groups and spot faults.'
+		},
+		{
+			link: evaluate,
+			icon: Gauge,
+			tone: 'purple' as const,
+			text: 'How to tell if a model is good enough, how to make it better, and how to explain it.'
 		}
 	];
 
-	// The first 30 rows of the simulated print log (data/prints.csv).
+	// The first 30 rows of the simulated chip test log (data/chips.csv).
 	const preview = [
-		[80, 44.3],
-		[50, 37.2],
-		[90, 39.5],
-		[70, 18.6],
-		[65, 36.2],
-		[85, 44.7],
-		[50, 35],
-		[70, 42.8],
-		[30, 21.8],
-		[60, 34.5],
-		[45, 31.8],
-		[80, 40],
-		[15, 24.5],
-		[15, 26.5],
-		[50, 35.3],
-		[70, 41.4],
-		[75, 34.7],
-		[45, 21.3],
-		[65, 39],
-		[55, 40.2],
-		[90, 40.6],
-		[65, 35.9],
-		[45, 33.3],
-		[90, 40.3],
-		[15, 29.2],
-		[90, 52],
-		[20, 28.9],
-		[30, 26.6],
-		[75, 38.8],
-		[70, 37]
+		[55, 907.9],
+		[35, 557.1],
+		[60, 1105.8],
+		[50, 483.7],
+		[45, 523.4],
+		[55, 1117.3],
+		[35, 388.6],
+		[45, 669.5],
+		[25, 353.2],
+		[60, 916.9],
+		[40, 711.3],
+		[50, 729.3],
+		[55, 833.3],
+		[10, 211.9],
+		[15, 211.9],
+		[35, 347.8],
+		[50, 347.9],
+		[50, 288.8],
+		[30, 271.5],
+		[45, 723.3],
+		[40, 492.8],
+		[60, 564.8],
+		[45, 596.6],
+		[60, 483.1],
+		[15, 215.3],
+		[60, 413.1],
+		[15, 160.9],
+		[25, 333.4],
+		[55, 1069.4],
+		[50, 677.2]
 	].map(([x, y]) => ({ x, y }));
 </script>
 
@@ -78,11 +85,12 @@
 		<div class="hero">
 			<div class="hero-text">
 				<h1 class="hero-title">
-					Machine learning for <br /><span class="gradient">3D printing</span>
+					An overview of <br /><span class="gradient">machine learning</span>
 				</h1>
 				<p class="hero-lead">
 					Learn the basics of machine learning with short explanations, examples you can try, and
-					data from 3D printing. You do not need to know how to code.
+					data from electronics, embedded systems and chip design. You do not need to know how to
+					code.
 				</p>
 				<div class="cluster">
 					<LinkButton href={pageHref(whatIsMl.path)} icon={ArrowRight}>Start learning</LinkButton>
@@ -92,7 +100,7 @@
 				</div>
 			</div>
 			<div class="hero-art">
-				<PrinterIllustration />
+				<ChipIllustration />
 			</div>
 		</div>
 	{/snippet}
@@ -123,8 +131,8 @@
 			<div class="playground-text">
 				<h2 id="playground-title">Try it in the playground</h2>
 				<p>
-					Train small models on a simulated 3D printing dataset, right in your browser. Change the
-					settings and see how the predictions change.
+					Train small models on simulated chip test data and sensor logs, right in your browser.
+					Change the settings and see how the predictions change.
 				</p>
 				<div>
 					<LinkButton href={pageHref(playground.path)} icon={FlaskConical}>
@@ -134,12 +142,12 @@
 			</div>
 			<div class="playground-chart">
 				<XYChart
-					title="Infill and strength in 30 test prints"
-					summary="Parts with more infill are usually stronger, but the points are spread out."
-					xLabel="Infill (%)"
-					yLabel="Strength (MPa)"
-					series={[{ name: 'Test prints', points: preview }]}
-					decimals={1}
+					title="Switching activity and power in 30 test chips"
+					summary="Chips that switch more use more power, but the points are spread out."
+					xLabel="Switching activity (%)"
+					yLabel="Power (mW)"
+					series={[{ name: 'Test chips', points: preview }]}
+					decimals={0}
 				/>
 			</div>
 		</div>
@@ -154,7 +162,7 @@
 				icon={FolderOpen}
 				iconTone="sky"
 			>
-				<p>The lab notebooks, the slides, a glossary and further reading.</p>
+				<p>The lab notebooks, a glossary and further reading.</p>
 			</GlassCard>
 			<GlassCard title={about.title} href={pageHref(about.path)} icon={User} iconTone="purple">
 				<p>Who made this site, and how and why it was built.</p>
@@ -164,7 +172,7 @@
 </Page>
 
 <style>
-	/* Text on the left and the printer on the right, centred on each other. */
+	/* Text on the left and the chip on the right, centred on each other. */
 	.hero {
 		display: grid;
 		gap: var(--space-5) var(--space-7);
@@ -187,7 +195,7 @@
 		line-height: 1.1;
 		letter-spacing: -0.01em;
 	}
-	/* "3D printing" on its own line in a blue, magenta and orange gradient. */
+	/* "machine learning" on its own line in a blue, magenta and orange gradient. */
 	.gradient {
 		display: inline-block;
 		padding-block-end: 0.08em;

@@ -3,19 +3,19 @@
 	import XYChart from '#lib/components/charts/XYChart.svelte';
 	import type { Scales } from '#lib/components/charts/types.ts';
 	import Slider from '#lib/components/ui/Slider.svelte';
-	import { cleanPrints } from '#lib/data/datasets.ts';
+	import { cleanChips } from '#lib/data/datasets.ts';
 	import { fitLinear, metrics } from '#lib/ml/index.ts';
 	import { motionAllowed } from '#lib/client/settings.svelte.ts';
 
 	/**
-	 * "Fit it yourself": infill against strength for the simulated prints (Lab 2). Two sliders set
-	 * the line; the average miss (MAE) updates as they move. "Let the model fit" moves the line to
-	 * the least-squares fit. A third slider picks an infill and reads off the predicted strength.
+	 * "Fit it yourself": switching activity against power for the simulated chips (Lab 2). Two
+	 * sliders set the line; the average miss (MAE) updates as they move. "Let the model fit" moves
+	 * the line to the least-squares fit. A third slider picks an activity and reads off the power.
 	 */
-	const rows = cleanPrints();
-	const xs = rows.map((r) => r.infill_pct);
-	const ys = rows.map((r) => r.strength_mpa);
-	const points = rows.map((r) => ({ x: r.infill_pct, y: r.strength_mpa, label: r.print_id }));
+	const rows = cleanChips();
+	const xs = rows.map((r) => r.activity_pct);
+	const ys = rows.map((r) => r.power_mw);
+	const points = rows.map((r) => ({ x: r.activity_pct, y: r.power_mw, label: r.chip_id }));
 	const best = fitLinear(
 		xs.map((x) => [x]),
 		ys
@@ -27,9 +27,9 @@
 		xs.map((x) => bestIntercept + bestSlope * x)
 	);
 
-	let slope = $state(0.1);
-	let intercept = $state(30);
-	let infill = $state(60);
+	let slope = $state(5);
+	let intercept = $state(200);
+	let activity = $state(40);
 	let fitted = $state(false);
 	let status = $state('');
 
@@ -39,21 +39,21 @@
 			xs.map((x) => intercept + slope * x)
 		)
 	);
-	let predicted = $derived(intercept + slope * infill);
+	let predicted = $derived(intercept + slope * activity);
 	const fmt = (v: number, d = 1) => v.toFixed(d);
 
 	let frame: number | undefined;
 	function letModelFit() {
 		cancelAnimationFrame(frame ?? 0);
 		const target = {
-			slope: Math.round(bestSlope * 100) / 100,
-			intercept: Math.round(bestIntercept * 2) / 2
+			slope: Math.round(bestSlope * 10) / 10,
+			intercept: Math.round(bestIntercept)
 		};
 		const done = () => {
 			slope = target.slope;
 			intercept = target.intercept;
 			fitted = true;
-			status = `The model's line: strength ≈ ${fmt(bestIntercept)} + ${fmt(bestSlope, 2)} × infill. Average miss ${fmt(bestMae)} MPa.`;
+			status = `The model's line: power ≈ ${fmt(bestIntercept, 0)} + ${fmt(bestSlope)} × activity. Average miss ${fmt(bestMae, 0)} mW.`;
 		};
 		if (!motionAllowed()) return done();
 		// Glide the sliders to the best line over half a second.
@@ -86,10 +86,10 @@
 						label="Slope"
 						bind:value={slope}
 						min={0}
-						max={0.6}
-						step={0.01}
-						format={(v: number) => v.toFixed(2)}
-						description="How much strength rises for each extra 1 % of infill."
+						max={25}
+						step={0.1}
+						format={(v: number) => `${v.toFixed(1)} mW per %`}
+						description="How much power rises for each extra 1 % of switching activity."
 					/>
 				</div>
 				<div oninput={userMoved}>
@@ -97,16 +97,16 @@
 						label="Starting point"
 						bind:value={intercept}
 						min={0}
-						max={45}
-						step={0.5}
-						format={(v: number) => `${v.toFixed(1)} MPa`}
-						description="The strength the line gives at 0 % infill."
+						max={400}
+						step={5}
+						format={(v: number) => `${v.toFixed(0)} mW`}
+						description="The power the line gives at 0 % activity, mostly leakage."
 					/>
 				</div>
 			</div>
 			<p class="score">
-				Average miss (MAE): <strong>{fmt(mae)} MPa</strong>
-				{#if !fitted}<span class="muted">(the best possible is {fmt(bestMae)} MPa)</span>{/if}
+				Average miss (MAE): <strong>{fmt(mae, 0)} mW</strong>
+				{#if !fitted}<span class="muted">(the best possible is {fmt(bestMae, 0)} mW)</span>{/if}
 			</p>
 			<button type="button" class="button button-primary" onclick={letModelFit}>
 				<Sparkles aria-hidden="true" size={18} /> Let the model fit
@@ -115,41 +115,41 @@
 		</div>
 		<div class="chart-side">
 			<XYChart
-				title="Infill and strength of {rows.length} simulated prints"
-				summary="Strength tends to rise with infill, but the points are spread out. The dashed line is your line."
-				xLabel="Infill (%)"
-				yLabel="Strength (MPa)"
-				series={[{ name: 'Prints', points }]}
-				xDomain={[0, 100]}
-				yDomain={[0, 60]}
+				title="Switching activity and power of {rows.length} simulated chips"
+				summary="Power tends to rise with activity, but the points are spread out because voltage and clock also change. The dashed line is your line."
+				xLabel="Switching activity (%)"
+				yLabel="Power (mW)"
+				series={[{ name: 'Chips', points }]}
+				xDomain={[0, 70]}
+				yDomain={[0, 1600]}
 				lines={[
 					{
 						name: fitted ? "Model's line" : 'Your line',
 						from: [0, intercept],
-						to: [100, intercept + slope * 100]
+						to: [70, intercept + slope * 70]
 					}
 				]}
 			>
 				{#snippet overlay(s: Scales)}
 					<g class="prediction" aria-hidden="true">
-						<line x1={s.x(infill)} x2={s.x(infill)} y1={s.bottom} y2={s.y(predicted)} />
-						<line x1={s.left} x2={s.x(infill)} y1={s.y(predicted)} y2={s.y(predicted)} />
-						<circle cx={s.x(infill)} cy={s.y(predicted)} r="7" />
+						<line x1={s.x(activity)} x2={s.x(activity)} y1={s.bottom} y2={s.y(predicted)} />
+						<line x1={s.left} x2={s.x(activity)} y1={s.y(predicted)} y2={s.y(predicted)} />
+						<circle cx={s.x(activity)} cy={s.y(predicted)} r="7" />
 					</g>
 				{/snippet}
 			</XYChart>
 
 			<div class="panel glass">
 				<Slider
-					label="Predict for an infill of"
-					bind:value={infill}
+					label="Predict for an activity of"
+					bind:value={activity}
 					min={10}
-					max={90}
+					max={60}
 					step={5}
 					format={(v) => `${v} %`}
 				/>
 				<p class="answer" aria-live="polite">
-					Predicted strength at {infill} % infill: <strong>{fmt(predicted)} MPa</strong>
+					Predicted power at {activity} % activity: <strong>{fmt(predicted, 0)} mW</strong>
 					{#if !fitted}<span class="muted">(using your line)</span>{/if}
 				</p>
 			</div>

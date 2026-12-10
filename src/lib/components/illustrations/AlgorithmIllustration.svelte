@@ -214,9 +214,9 @@
 		<text x="222" y="60" class="small">no</text>
 		<text x="200" y="134" class="small" text-anchor="end">yes</text>
 		<text x="286" y="134" class="small">no</text>
-		{@render box(95, 15, 130, 'Speed > 90?')}
+		{@render box(95, 15, 130, 'Voltage < 0.9 V?')}
 		{@render box(35, 88, 70, 'Fail', 'fail')}
-		{@render box(180, 82, 130, 'Nozzle > 225?')}
+		{@render box(180, 82, 130, 'Clock > 850 MHz?')}
 		{@render box(170, 150, 60, 'Fail', 'fail')}
 		{@render box(260, 150, 56, 'Pass', 'pass')}
 	{:else if id === 'random-forest'}

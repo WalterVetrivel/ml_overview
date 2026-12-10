@@ -1,4 +1,4 @@
-/** The seven pages of the site, in menu order. Paths are relative to the base path. */
+/** The eight pages of the site, in menu order. Paths are relative to the base path. */
 export type PageLink = {
 	/** Path without a leading slash, for use with resolve(). Empty string is the home page. */
 	path: '' | `${string}/`;
@@ -11,7 +11,8 @@ export const pages: readonly PageLink[] = [
 	{
 		path: '',
 		title: 'Home',
-		description: 'Learn the basics of machine learning with examples from 3D printing.'
+		description:
+			'Learn the basics of machine learning with examples from electronics, embedded systems and chip design.'
 	},
 	{
 		path: 'what-is-ml/',
@@ -31,14 +32,20 @@ export const pages: readonly PageLink[] = [
 			'Regression, classification, clustering and anomaly detection, with examples to try.'
 	},
 	{
+		path: 'evaluate/',
+		title: 'Evaluate and explain',
+		description:
+			'Check if a model is good enough, choose a threshold, tune a model and explain its predictions.'
+	},
+	{
 		path: 'playground/',
 		title: 'Playground',
-		description: 'Train small models on a simulated 3D printing dataset, in your browser.'
+		description: 'Train small models on simulated chip and sensor data, in your browser.'
 	},
 	{
 		path: 'resources/',
 		title: 'Resources',
-		description: 'Lab notebooks, slides, further reading and a glossary.'
+		description: 'Lab notebooks, further reading and a glossary.'
 	},
 	{
 		path: 'about/',
@@ -47,7 +54,7 @@ export const pages: readonly PageLink[] = [
 	}
 ];
 
-export const siteName = 'ML for 3D Printing';
+export const siteName = 'ML Overview';
 
 /** Where the site is published. Social cards need full URLs. */
 export const siteOrigin = 'https://waltervetrivel.github.io';

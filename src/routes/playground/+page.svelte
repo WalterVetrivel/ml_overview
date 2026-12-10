@@ -13,7 +13,7 @@
 	import AnomalyPanel from '#lib/interactives/playground/AnomalyPanel.svelte';
 	import '#lib/interactives/playground/playground.css';
 
-	const link = pages[4];
+	const link = pages[5];
 
 	type Tab = { id: 'regression' | 'classification' | 'clustering' | 'anomaly'; label: string };
 	const tabs: Tab[] = [
@@ -23,10 +23,10 @@
 		{ id: 'anomaly', label: 'Anomaly' }
 	];
 	const datasetFor: Record<Tab['id'], DatasetId> = {
-		regression: 'prints',
-		classification: 'prints',
-		clustering: 'jobs',
-		anomaly: 'nozzle'
+		regression: 'chips',
+		classification: 'chips',
+		clustering: 'nodes',
+		anomaly: 'rail'
 	};
 
 	let tab = $state<Tab['id']>('regression');
@@ -56,8 +56,9 @@
 <Page {link}>
 	{#snippet lead()}
 		<p>
-			Train regression, classification, clustering and anomaly models on simulated 3D printing data.
-			Everything runs in your browser, and nothing you do here is sent anywhere.
+			Train regression, classification, clustering and anomaly models on simulated data from chips
+			and embedded systems. Everything runs in your browser, and nothing you do here is sent
+			anywhere.
 		</p>
 	{/snippet}
 
@@ -91,7 +92,7 @@
 		<p>
 			Each tab trains a small model in a background thread of your browser, so the page stays quick
 			while it works. The models are written for this site and checked against scikit-learn, the
-			Python library used in the session.
+			Python library used in the labs.
 		</p>
 		<ul>
 			<li>
@@ -100,8 +101,7 @@
 				move with a different split.
 			</li>
 			<li>
-				The numbers in each result come from the test set: prints the model never saw while
-				training.
+				The numbers in each result come from the test set: rows the model never saw while training.
 			</li>
 			<li>
 				All data is simulated. Read

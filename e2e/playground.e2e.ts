@@ -9,9 +9,9 @@ const panel = (page: Page) => page.locator('[role="tabpanel"]:not([hidden])');
 const status = (page: Page) => panel(page).locator('p[role="status"]');
 
 test('the first regression model trains in the worker and shows its metrics', async ({ page }) => {
-	await expect(status(page)).toContainText('Trained on 229 prints, tested on 57.');
+	await expect(status(page)).toContainText('Trained on 230 chips, tested on 57.');
 	await expect(panel(page).getByText('On average the prediction misses by')).toBeVisible();
-	await expect(panel(page).getByText(/Predicted strength: \d/)).toBeVisible();
+	await expect(panel(page).getByText(/Predicted power: \d/)).toBeVisible();
 });
 
 test('the same seed gives the same results, and settings changes ask for a retrain', async ({
@@ -30,22 +30,22 @@ test('the same seed gives the same results, and settings changes ask for a retra
 });
 
 test('what-if sliders change the prediction', async ({ page }) => {
-	const answer = panel(page).getByText(/Predicted strength:/);
+	const answer = panel(page).getByText(/Predicted power:/);
 	await expect(answer).toBeVisible();
 	const before = await answer.textContent();
-	await panel(page).getByRole('slider', { name: 'Infill' }).fill('85');
+	await panel(page).getByRole('slider', { name: 'Switching activity' }).fill('55');
 	await expect(answer).not.toHaveText(before ?? '');
 });
 
 test('errors show inline and move focus to the field', async ({ page }) => {
 	await expect(status(page)).toContainText('Trained on');
-	for (const name of ['Layer height', 'Nozzle temperature', 'Print speed', 'Infill'])
+	for (const name of ['Supply voltage', 'Clock frequency', 'Temperature', 'Switching activity'])
 		await panel(page).getByRole('checkbox', { name }).uncheck();
 	await panel(page).getByRole('button', { name: 'Train' }).click();
 	await expect(panel(page).getByText('Choose at least one feature.')).toBeVisible();
-	await expect(panel(page).getByRole('checkbox', { name: 'Layer height' })).toBeFocused();
+	await expect(panel(page).getByRole('checkbox', { name: 'Supply voltage' })).toBeFocused();
 
-	await panel(page).getByRole('checkbox', { name: 'Infill' }).check();
+	await panel(page).getByRole('checkbox', { name: 'Switching activity' }).check();
 	await panel(page).getByLabel('Random seed').fill('abc');
 	await panel(page).getByRole('button', { name: 'Train' }).click();
 	await expect(panel(page).getByText('Enter a whole number')).toBeVisible();
@@ -56,14 +56,14 @@ test('errors show inline and move focus to the field', async ({ page }) => {
 test('classification shows a confusion matrix and decision regions', async ({ page }) => {
 	await page.getByRole('tab', { name: 'Classification' }).click();
 	await expect(status(page)).toContainText('tested on 57');
-	await expect(panel(page).getByText('Results on 57 test prints')).toBeVisible();
-	await expect(panel(page).getByText(/Decision regions for print speed/)).toBeVisible();
-	await panel(page).getByRole('checkbox', { name: 'Infill' }).check();
+	await expect(panel(page).getByText('Results on 57 test chips')).toBeVisible();
+	await expect(panel(page).getByText(/Decision regions for clock frequency/)).toBeVisible();
+	await panel(page).getByRole('checkbox', { name: 'Switching activity' }).check();
 	await panel(page).getByRole('button', { name: 'Train' }).click();
 	await expect(panel(page).getByText('Choose exactly two features and train again')).toBeVisible();
 });
 
-test('clustering groups print jobs and lists the averages', async ({ page }) => {
+test('clustering groups sensor nodes and lists the averages', async ({ page }) => {
 	await page.getByRole('tab', { name: 'Clustering' }).click();
 	await expect(status(page)).toContainText('K-means settled');
 	await expect(
@@ -73,9 +73,9 @@ test('clustering groups print jobs and lists the averages', async ({ page }) => 
 	await panel(page).getByRole('button', { name: 'Run K-means' }).click();
 	await expect(panel(page).getByRole('cell', { name: 'Group D' })).toBeVisible();
 	// The dataset follows the tab, and the other datasets cannot be chosen.
-	await expect(page.getByRole('radio', { name: 'print_jobs.csv' })).toBeChecked();
-	await expect(page.getByRole('radio', { name: 'prints.csv' })).toBeDisabled();
-	await expect(page.getByRole('radio', { name: 'nozzle_temperature_log.csv' })).toBeDisabled();
+	await expect(page.getByRole('radio', { name: 'sensor_nodes.csv' })).toBeChecked();
+	await expect(page.getByRole('radio', { name: 'chips.csv' })).toBeDisabled();
+	await expect(page.getByRole('radio', { name: 'supply_voltage_log.csv' })).toBeDisabled();
 });
 
 test('anomaly detection flags the chosen share of readings', async ({ page }) => {
@@ -88,11 +88,11 @@ test('anomaly detection flags the chosen share of readings', async ({ page }) =>
 });
 
 test('the data opens and closes under the dataset names', async ({ page }) => {
-	await expect(page.getByRole('radio', { name: 'prints.csv' })).toBeChecked();
+	await expect(page.getByRole('radio', { name: 'chips.csv' })).toBeChecked();
 	const toggle = page.getByRole('button', { name: 'Show the data' });
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 	await toggle.click();
-	await expect(page.getByRole('table', { name: 'First 10 rows of prints.csv' })).toBeVisible();
+	await expect(page.getByRole('table', { name: 'First 10 rows of chips.csv' })).toBeVisible();
 	await page.getByRole('button', { name: 'Hide the data' }).click();
-	await expect(page.getByRole('table', { name: 'First 10 rows of prints.csv' })).toHaveCount(0);
+	await expect(page.getByRole('table', { name: 'First 10 rows of chips.csv' })).toHaveCount(0);
 });

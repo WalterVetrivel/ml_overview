@@ -2,7 +2,7 @@
 	import Tabs from '#lib/components/ui/Tabs.svelte';
 
 	/**
-	 * Feature and label picker (deck slides 10 and 27). Pressing a column header cycles its role:
+	 * Feature and label picker. Pressing a column header cycles its role:
 	 * feature, label, not used. A sentence below says which kind of task that makes.
 	 */
 	type Role = 'feature' | 'label' | 'unused';
@@ -47,37 +47,35 @@
 			}
 		},
 		{
-			id: 'prints',
-			label: '3D prints',
-			caption: 'Prints (simulated data)',
-			idLabel: 'Print',
+			id: 'chips',
+			label: 'Chip tests',
+			caption: 'Chips (simulated data)',
+			idLabel: 'Chip',
 			columns: [
-				{ key: 'layer', label: 'Layer (mm)', kind: 'number', role: 'feature' },
-				{ key: 'nozzle', label: 'Nozzle (°C)', kind: 'number', role: 'feature' },
-				{ key: 'speed', label: 'Speed (mm/s)', kind: 'number', role: 'feature' },
-				{ key: 'infill', label: 'Infill (%)', kind: 'number', role: 'feature' },
-				{ key: 'bed', label: 'Bed (°C)', kind: 'number', role: 'feature' },
-				{ key: 'strength', label: 'Strength (MPa)', kind: 'number', role: 'label' },
-				{ key: 'roughness', label: 'Roughness (µm)', kind: 'number', role: 'unused' },
+				{ key: 'volts', label: 'Voltage (V)', kind: 'number', role: 'feature' },
+				{ key: 'clock', label: 'Clock (MHz)', kind: 'number', role: 'feature' },
+				{ key: 'temp', label: 'Temp. (°C)', kind: 'number', role: 'feature' },
+				{ key: 'activity', label: 'Activity (%)', kind: 'number', role: 'feature' },
+				{ key: 'power', label: 'Power (mW)', kind: 'number', role: 'label' },
+				{ key: 'delay', label: 'Delay (ns)', kind: 'number', role: 'unused' },
 				{ key: 'result', label: 'Result', kind: 'category', role: 'unused' }
 			],
 			rows: [
-				['P1', '0.20', 205, 50, 20, 60, 32.5, 8.1, 'Pass'],
-				['P2', '0.30', 215, 90, 15, 60, 27.8, 14.6, 'Fail'],
-				['P3', '0.10', 200, 40, 50, 55, 41.2, 4.3, 'Pass'],
-				['P4', '0.25', 230, 100, 30, 65, 29.4, 12.9, 'Fail'],
-				['P5', '0.15', 210, 60, 80, 60, 46.8, 6.0, 'Pass'],
-				['P6', '0.20', 195, 45, 40, 50, 36.9, 7.5, 'Pass']
+				['C1', '1.11', 650, 25, 55, 908, '1.09', 'Pass'],
+				['C2', '0.85', 900, 55, 25, 353, '1.55', 'Fail'],
+				['C3', '1.08', 300, 96, 50, 484, '1.24', 'Pass'],
+				['C4', '0.95', 800, 87, 40, 711, '1.37', 'Fail'],
+				['C5', '1.17', 500, 39, 50, 729, '1.06', 'Pass'],
+				['C6', '0.98', 750, 28, 35, 557, '1.24', 'Pass']
 			],
 			goal: {
-				layer: 'the layer height',
-				nozzle: 'the nozzle temperature',
-				speed: 'the print speed',
-				infill: 'the infill',
-				bed: 'the bed temperature',
-				strength: 'the strength of a part',
-				roughness: 'the surface roughness',
-				result: 'whether a print passes or fails'
+				volts: 'the supply voltage',
+				clock: 'the clock frequency',
+				temp: 'the chip temperature',
+				activity: 'the switching activity',
+				power: 'the power a chip uses',
+				delay: 'the delay of the slowest logic path',
+				result: 'whether a chip passes or fails its timing test'
 			}
 		}
 	];

@@ -3,10 +3,10 @@
 	import Lightbulb from '@lucide/svelte/icons/lightbulb';
 	import Info from '@lucide/svelte/icons/info';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-exclamation-point';
-	import Printer from '@lucide/svelte/icons/printer';
+	import Cpu from '@lucide/svelte/icons/cpu';
 
 	/** A highlighted note. The kind is named in text, not only shown by colour and icon. */
-	type Kind = 'note' | 'tip' | 'warning' | 'printing';
+	type Kind = 'note' | 'tip' | 'warning' | 'engineering';
 	let {
 		kind = 'note',
 		title,
@@ -17,7 +17,7 @@
 		note: { icon: Info, label: 'Note' },
 		tip: { icon: Lightbulb, label: 'Tip' },
 		warning: { icon: TriangleAlert, label: 'Watch out' },
-		printing: { icon: Printer, label: 'In 3D printing' }
+		engineering: { icon: Cpu, label: 'In engineering' }
 	} as const;
 	let Icon = $derived(meta[kind].icon);
 </script>
@@ -50,7 +50,7 @@
 		--tone: var(--danger);
 		--tone-soft: var(--danger-soft);
 	}
-	.kind-printing {
+	.kind-engineering {
 		--tone: var(--accent-text);
 		--tone-soft: var(--accent-soft);
 	}

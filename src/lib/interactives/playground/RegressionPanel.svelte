@@ -6,9 +6,9 @@
 	import Slider from '#lib/components/ui/Slider.svelte';
 	import type { ModelWorker } from '#lib/client/ml-worker.ts';
 	import {
-		PRINT_FEATURES,
+		CHIP_FEATURES,
 		type PredictResult,
-		type PrintFeature,
+		type ChipFeature,
 		type RegressionModel,
 		type RegressionResult,
 		type Target
@@ -17,13 +17,13 @@
 	import { FIELDS, middle, readSeed, SEED, withUnit } from './fields.ts';
 	import TrainBar from './TrainBar.svelte';
 
-	/** Regression: predict strength or roughness from the print settings. */
+	/** Regression: predict power or delay from the chip's operating settings. */
 	let { worker }: { worker: ModelWorker | null } = $props();
 
-	const featureOptions = PRINT_FEATURES.map((f) => ({ value: f, label: FIELDS[f].label }));
+	const featureOptions = CHIP_FEATURES.map((f) => ({ value: f, label: FIELDS[f].label }));
 	const targetOptions: { value: Target; label: string }[] = [
-		{ value: 'strength_mpa', label: 'Strength' },
-		{ value: 'roughness_um', label: 'Surface roughness' }
+		{ value: 'power_mw', label: 'Power' },
+		{ value: 'delay_ns', label: 'Path delay' }
 	];
 	const modelOptions: { value: RegressionModel; label: string }[] = [
 		{ value: 'linear', label: 'Linear regression' },
@@ -31,8 +31,8 @@
 		{ value: 'knn', label: 'K-nearest neighbours' }
 	];
 
-	let target = $state<Target>('strength_mpa');
-	let features = $state<PrintFeature[]>([...PRINT_FEATURES]);
+	let target = $state<Target>('power_mw');
+	let features = $state<ChipFeature[]>([...CHIP_FEATURES]);
 	let model = $state<RegressionModel>('linear');
 	let testPct = $state(20);
 	let seed = $state(String(SEED));
@@ -45,12 +45,12 @@
 	let error = $state('');
 	let changed = $state(false);
 	let result = $state<RegressionResult | null>(null);
-	let used = $state<{ target: Target; features: PrintFeature[]; model: RegressionModel } | null>(
+	let used = $state<{ target: Target; features: ChipFeature[]; model: RegressionModel } | null>(
 		null
 	);
 
 	let whatIf = $state<Record<string, number>>(
-		Object.fromEntries(PRINT_FEATURES.map((f) => [f, middle(f)]))
+		Object.fromEntries(CHIP_FEATURES.map((f) => [f, middle(f)]))
 	);
 	let prediction = $state<number | null>(null);
 
@@ -83,8 +83,8 @@
 	}
 
 	function reset() {
-		target = 'strength_mpa';
-		features = [...PRINT_FEATURES];
+		target = 'power_mw';
+		features = [...CHIP_FEATURES];
 		model = 'linear';
 		testPct = 20;
 		seed = String(SEED);
@@ -97,7 +97,7 @@
 		if (worker && !result) untrack(() => void train());
 	});
 
-	// Ask the trained model about the "what if" print whenever a slider moves.
+	// Ask the trained model about the "what if" chip whenever a slider moves.
 	$effect(() => {
 		if (!worker || !used) return;
 		const row = used.features.map((f) => whatIf[f]);
@@ -114,7 +114,7 @@
 		result
 			? [
 					{
-						name: 'Test prints',
+						name: 'Test chips',
 						points: result.actual.map((a, i) => ({
 							x: a,
 							y: result!.predicted[i],
@@ -124,7 +124,7 @@
 				]
 			: []
 	);
-	const fmt = (v: number) => v.toFixed(1);
+	const fmt = (v: number) => v.toFixed(t.decimals + 1);
 </script>
 
 <div class="panel">
@@ -161,8 +161,8 @@
 			min={10}
 			max={40}
 			step={5}
-			format={(v) => `${v} % of prints`}
-			description="Prints kept aside to check the model. It never trains on these."
+			format={(v) => `${v} % of chips`}
+			description="Chips kept aside to check the model. It never trains on these."
 		/>
 		<TrainBar bind:seed bind:seedInput {seedError} {busy} ontrain={train} onreset={reset} />
 		{#if error}<p class="error">{error}</p>{/if}
@@ -172,7 +172,7 @@
 		<h3 id="reg-results">Results on the test set</h3>
 		<p role="status" class="status">
 			{#if result && used}
-				Trained on {result.trainSize} prints, tested on {result.actual.length}. {changed
+				Trained on {result.trainSize} chips, tested on {result.actual.length}. {changed
 					? 'You changed the settings: press Train to update.'
 					: ''}
 			{:else}
@@ -181,8 +181,8 @@
 		</p>
 		{#if result && used}
 			<XYChart
-				title="Predicted and real {t.label.toLowerCase()} of {result.actual.length} test prints"
-				summary="Each point is one test print. Points on the dashed line are perfect predictions; the further a point is from the line, the bigger the miss."
+				title="Predicted and real {t.label.toLowerCase()} of {result.actual.length} test chips"
+				summary="Each point is one test chip. Points on the dashed line are perfect predictions; the further a point is from the line, the bigger the miss."
 				xLabel="Real {t.short}"
 				yLabel="Predicted {t.short}"
 				{series}
@@ -203,9 +203,9 @@
 				>
 					{#snippet more()}
 						<p>
-							MAE means mean absolute error. For each test print, take the gap between the real
-							value and the prediction, ignore the sign, and average the gaps. Smaller is better,
-							and it is in the same unit as the label.
+							MAE means mean absolute error. For each test chip, take the gap between the real value
+							and the prediction, ignore the sign, and average the gaps. Smaller is better, and it
+							is in the same unit as the label.
 						</p>
 						<p>
 							<ReadMore path="models/" section="regression" text="Read more about regression" />
@@ -252,7 +252,7 @@
 	{#if used}
 		<section class="card glass" aria-labelledby="reg-whatif">
 			<h3 id="reg-whatif">What if?</h3>
-			<p class="hint">Move the sliders to describe a new print. The model predicts at once.</p>
+			<p class="hint">Move the sliders to describe a new chip. The model predicts at once.</p>
 			<div class="sliders">
 				{#each used.features as f (f)}
 					{@const info = FIELDS[f]}

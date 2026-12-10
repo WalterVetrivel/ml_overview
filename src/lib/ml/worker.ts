@@ -3,7 +3,7 @@
  * trains. The data is bundled into this worker; the page sends only settings. Every message is
  * checked before use, and errors are sent back as messages.
  */
-import { cleanPrints, nozzleLog, printJobs } from '#lib/data/datasets.ts';
+import { cleanChips, railLog, sensorNodes } from '#lib/data/datasets.ts';
 import { handle, parseRequest, type PlaygroundData, type Session } from './playground.ts';
 
 /** The parts of the worker's global scope used here, typed without the full webworker lib. */
@@ -27,6 +27,6 @@ scope.addEventListener('message', (event) => {
 		return;
 	}
 	// Prepare the data on the first request rather than when the worker starts.
-	data ??= { prints: cleanPrints(), jobs: printJobs, nozzle: nozzleLog };
+	data ??= { chips: cleanChips(), nodes: sensorNodes, rail: railLog };
 	scope.postMessage(handle(request, data, session));
 });

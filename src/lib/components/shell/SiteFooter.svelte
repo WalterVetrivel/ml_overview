@@ -5,20 +5,20 @@
 	import { siteName } from '#lib/content/pages.ts';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import ExternalLink from '#lib/components/ui/ExternalLink.svelte';
-	import { COLLEGE, DEPARTMENT } from '#lib/content/resources.ts';
+	import { COLLEGE, DEPARTMENT, REPOSITORY } from '#lib/content/resources.ts';
 
 	const year = 2026;
 </script>
 
 <footer class="site-footer">
 	<div class="inner">
-		<div class="fdp">
+		<div class="site-about">
 			<p>
-				Made for the Faculty Development Programme on
-				<strong class="fdp-title">3D Printing and Additive Manufacturing with Data Science</strong>.
+				<strong class="site-title">A short introduction to machine learning</strong>, with examples
+				from electronics, embedded systems and chip design.
 			</p>
 			<p>
-				Organised by the
+				Made by Walter Vetrivel S,
 				<ExternalLink href={DEPARTMENT}>
 					Department of Computer Science and Engineering
 				</ExternalLink>.
@@ -43,9 +43,8 @@
 			<p>All data on this site is simulated for teaching.</p>
 			<ul class="links">
 				<li>
-					<a href="https://github.com/WalterVetrivel/ml_for_3d_printing" rel="noopener noreferrer">
-						Source code on GitHub
-					</a>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a link to another site -->
+					<a href={REPOSITORY} rel="noopener noreferrer"> Source code on GitHub </a>
 				</li>
 				<li>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pageHref() calls resolve() -->
@@ -63,7 +62,7 @@
 		border-block-start: 1px solid var(--line);
 		background: light-dark(rgb(255 255 255 / 0.5), rgb(8 9 12 / 0.5));
 	}
-	/* Three equal columns on wide screens: the FDP, the college, then the links. */
+	/* Three equal columns on wide screens: the site, the college, then the links. */
 	.inner {
 		display: grid;
 		gap: var(--space-5) var(--space-6);
@@ -80,16 +79,16 @@
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
-	.fdp {
+	.site-about {
 		display: grid;
 		gap: var(--space-2);
 		max-inline-size: 26rem;
 	}
-	.fdp p {
+	.site-about p {
 		margin: 0;
 	}
 	/* The magenta from the home page heading. */
-	.fdp-title {
+	.site-title {
 		color: light-dark(#b0127a, #ff7ad1);
 	}
 	/* On narrow screens the college comes first. */

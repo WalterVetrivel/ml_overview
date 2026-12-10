@@ -5,16 +5,16 @@
 	import XYChart from '#lib/components/charts/XYChart.svelte';
 	import type { Scales } from '#lib/components/charts/types.ts';
 	import Slider from '#lib/components/ui/Slider.svelte';
-	import { printJobs } from '#lib/data/datasets.ts';
+	import { sensorNodes } from '#lib/data/datasets.ts';
 	import { kMeans, standardise } from '#lib/ml/index.ts';
 	import { motionAllowed } from '#lib/client/settings.svelte.ts';
 
 	/**
-	 * K-means one step at a time (Lab 3): print jobs by layer height and speed. Step alternates
-	 * "each job joins its nearest centre" and "each centre moves to the middle of its group" until
+	 * K-means one step at a time (Lab 3): sensor nodes by wake-ups and current. Step alternates
+	 * "each node joins its nearest centre" and "each centre moves to the middle of its group" until
 	 * nothing changes. k goes from 2 to 4: four colours and shapes stay easy to tell apart.
 	 */
-	const raw = printJobs.map((j) => [j.layer_height_mm, j.print_speed_mm_s]);
+	const raw = sensorNodes.map((j) => [j.wakeups_per_hour, j.avg_current_ma]);
 	const scaled = standardise(raw);
 	const toRaw = (c: number[]) => c.map((v, f) => v * scaled.sd[f] + scaled.mean[f]);
 
@@ -29,11 +29,15 @@
 	let centres = $derived((current ?? result.steps[0]).centres.map(toRaw));
 	let settled = $derived(step === result.steps.length - 1);
 
-	/** Group names by layer height, finest first. */
+	/** Group names by average current, lowest first. */
 	let names = $derived.by(() => {
-		const order = centres.map((c, j) => ({ j, layer: c[0] })).sort((a, b) => a.layer - b.layer);
+		const order = centres
+			.map((c, j) => ({ j, current: c[1] }))
+			.sort((a, b) => a.current - b.current);
 		const words =
-			k === 3 ? ['Fine detail', 'Standard', 'Draft'] : order.map((_, n) => `Group ${n + 1}`);
+			k === 3
+				? ['Environment sensors', 'Motion sensors', 'Camera nodes']
+				: order.map((_, n) => `Group ${n + 1}`);
 		const out: string[] = [];
 		order.forEach((o, n) => (out[o.j] = words[n]));
 		return out;
@@ -44,7 +48,7 @@
 			return [
 				{
 					name: 'Not grouped yet',
-					points: raw.map(([x, y], i) => ({ x, y, label: printJobs[i].job_id })),
+					points: raw.map(([x, y], i) => ({ x, y, label: sensorNodes[i].node_id })),
 					slot: 0
 				}
 			];
@@ -53,17 +57,17 @@
 			name: settled ? names[j] : `Group ${j + 1}`,
 			slot: j,
 			points: raw
-				.map(([x, y], i) => ({ x, y, label: printJobs[i].job_id, group: current.labels[i] }))
+				.map(([x, y], i) => ({ x, y, label: sensorNodes[i].node_id, group: current.labels[i] }))
 				.filter((p) => p.group === j)
 		}));
 	});
 
 	function describe(n: number): string {
 		if (n === result.steps.length - 1) {
-			return `Settled after ${n + 1} steps: no job changes group any more. The groups are ${names.join(', ')}.`;
+			return `Settled after ${n + 1} steps: no node changes group any more. The groups are ${names.join(', ')}.`;
 		}
 		return n % 2 === 0
-			? `Step ${n + 1}: each print job joins its nearest centre.`
+			? `Step ${n + 1}: each sensor node joins its nearest centre.`
 			: `Step ${n + 1}: each centre moves to the middle of its group.`;
 	}
 
@@ -120,17 +124,17 @@
 				</button>
 			</div>
 			<p class="status" role="status">
-				{message || `${k} centres placed. No job belongs to a group yet.`}
+				{message || `${k} centres placed. No node belongs to a group yet.`}
 			</p>
 		</div>
 		<div class="chart-side">
 			<XYChart
-				title="{printJobs.length} print jobs by layer height and speed"
+				title="{sensorNodes.length} sensor nodes by wake-ups and current"
 				summary="Crosses mark the group centres. Press Step to watch K-means find the groups."
-				xLabel="Layer height (mm)"
-				yLabel="Print speed (mm/s)"
+				xLabel="Wake-ups per hour"
+				yLabel="Average current (mA)"
 				{series}
-				decimals={2}
+				decimals={1}
 			>
 				{#snippet overlay(s: Scales)}
 					<g class="centres" aria-hidden="true">

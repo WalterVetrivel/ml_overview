@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Tests run against the production build, served under the same base path as GitHub Pages.
-const base = '/ml_for_3d_printing';
+const base = '/ml_overview';
 
 export default defineConfig({
 	testDir: 'e2e',

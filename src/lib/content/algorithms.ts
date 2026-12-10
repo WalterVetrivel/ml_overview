@@ -29,7 +29,7 @@ export const algorithms: Algorithm[] = [
 		name: 'Linear regression',
 		tasks: ['regression'],
 		what: 'Fits the straight line (or flat surface) that best matches the data.',
-		example: 'Predict strength from the print settings.',
+		example: 'Predict the power a chip uses from its voltage, clock and workload.',
 		picture:
 			'Points scattered upwards on a chart, a straight line through the middle of them, and short dashed lines from each point to the line.',
 		steps: [
@@ -44,13 +44,13 @@ export const algorithms: Algorithm[] = [
 		name: 'Logistic regression',
 		tasks: ['classification'],
 		what: 'An S-shaped curve turns the inputs into a probability from 0 to 1.',
-		example: 'Will this print pass or fail?',
+		example: 'Will this chip pass or fail its timing test?',
 		picture:
-			'Failed prints sit along the bottom of the chart and passed prints along the top. An S-shaped curve rises from 0 to 1 between them, with a dashed line at 0.5.',
+			'Failed chips sit along the bottom of the chart and passed chips along the top. An S-shaped curve rises from 0 to 1 between them, with a dashed line at 0.5.',
 		steps: [
 			'Each example is either 0 (fail) or 1 (pass).',
 			'The model fits an S-shaped curve that rises from 0 to 1 as the input changes.',
-			'For a new print, the height of the curve is the probability that it passes.',
+			'For a new chip, the height of the curve is the probability that it passes.',
 			'Above 0.5 (the dashed line) it predicts pass; below it predicts fail.'
 		]
 	},
@@ -59,11 +59,11 @@ export const algorithms: Algorithm[] = [
 		name: 'Decision tree',
 		tasks: ['classification', 'regression'],
 		what: 'Asks a chain of yes or no questions about the features.',
-		example: 'Is the speed above 90 mm/s? Is the nozzle above 225 °C?',
+		example: 'Is the voltage below 0.9 V? Is the clock above 850 MHz?',
 		picture:
-			'A tree of questions. The top box asks whether the speed is above 90 mm/s. Yes leads to Fail. No leads to a second question about the nozzle temperature, which ends in Pass or Fail.',
+			'A tree of questions. The top box asks whether the voltage is below 0.9 V. Yes leads to Fail. No leads to a second question about the clock frequency (above 850 MHz?), which ends in Pass or Fail.',
 		steps: [
-			'Find the one question about a feature that best separates the examples, such as "Is the speed above 90 mm/s?".',
+			'Find the one question about a feature that best separates the examples, such as "Is the voltage below 0.9 V?".',
 			'Split the data into the yes group and the no group.',
 			'Repeat inside each group until the groups are pure enough or the tree reaches its maximum depth.',
 			'To predict, follow the answers from the top down to a leaf and read its answer.'
@@ -74,7 +74,7 @@ export const algorithms: Algorithm[] = [
 		name: 'Random forest',
 		tasks: ['classification', 'regression'],
 		what: 'Many trees, each trained on a random sample, vote. More reliable than one tree.',
-		example: 'Predict strength more accurately than a straight line.',
+		example: 'Predict power more accurately than a straight line.',
 		picture:
 			'Three small decision trees. Two of them say Pass and one says Fail. Arrows lead to a vote box that shows Pass, two votes to one.',
 		steps: [
@@ -119,7 +119,7 @@ export const algorithms: Algorithm[] = [
 		name: 'K-means',
 		tasks: ['clustering'],
 		what: 'Groups points around k centres, moving the centres until they settle.',
-		example: 'Group print jobs into draft, standard and fine detail.',
+		example: 'Group IoT sensor nodes into environment, motion and camera nodes.',
 		picture:
 			'Three groups of points in three colours and shapes. Each group has a centre marked with a cross, and an arrow shows each centre moving from its first guess to the middle of its group.',
 		steps: [
@@ -134,7 +134,7 @@ export const algorithms: Algorithm[] = [
 		name: 'Isolation Forest',
 		tasks: ['anomaly'],
 		what: 'Unusual points are cut off from the rest in very few random splits.',
-		example: 'Flag faults in a nozzle temperature log.',
+		example: 'Flag faults in a supply voltage log.',
 		picture:
 			'A tight group of normal points and one point far away. Two dashed random cuts are enough to box the far point in on its own, while the group would need many more cuts.',
 		steps: [

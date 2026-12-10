@@ -7,11 +7,11 @@
 	import ExternalLink from '#lib/components/ui/ExternalLink.svelte';
 	import { pages } from '#lib/content/pages.ts';
 	import { glossary } from '#lib/content/glossary.ts';
-	import { DRIVE_FOLDER, labs, learning, papers } from '#lib/content/resources.ts';
+	import { LABS_FOLDER, labs, learning, papers } from '#lib/content/resources.ts';
 
-	const link = pages[5];
+	const link = pages[6];
 	const sections = [
-		{ id: 'labs', title: 'Lab notebooks and slides' },
+		{ id: 'labs', title: 'Lab notebooks' },
 		{ id: 'reading', title: 'Further reading' },
 		{ id: 'glossary', title: 'Glossary' }
 	];
@@ -25,18 +25,19 @@
 <Page {link} {sections}>
 	{#snippet lead()}
 		<p>
-			The lab notebooks and slides from the session, papers and courses to read next, and every term
-			used on this site.
+			Four lab notebooks to practise with, papers and courses to read next, and every term used on
+			this site.
 		</p>
 	{/snippet}
 
-	<Section id="labs" title="Lab notebooks and slides">
+	<Section id="labs" title="Lab notebooks">
 		<p>
-			The labs run in Google Colab, so you only need a browser and a Google account. Open the shared
-			folder, then save your own copy of a notebook before you change it.
+			The labs run in Google Colab, so you only need a browser and a Google account. Each link opens
+			the notebook in Colab. Save your own copy (File, then Save a copy in Drive) before you change
+			it. The notebooks use the same simulated data as this site.
 		</p>
 		<p class="folder-link">
-			<LinkButton href={DRIVE_FOLDER} external icon={FolderOpen}>Open the shared folder</LinkButton>
+			<LinkButton href={LABS_FOLDER} external icon={FolderOpen}>See all lab files</LinkButton>
 		</p>
 		<h3>Labs</h3>
 		<ul class="link-list">
@@ -55,7 +56,7 @@
 	</Section>
 
 	<Section id="reading" title="Further reading">
-		<h3>Papers from the case studies</h3>
+		<h3>Papers on ML in hardware and systems</h3>
 		<ul class="reading">
 			{#each papers as r (r.url)}
 				<li>
@@ -65,7 +66,7 @@
 				</li>
 			{/each}
 		</ul>
-		<h3>Tools and beginner courses</h3>
+		<h3>Courses and books</h3>
 		<ul class="reading">
 			{#each learning as r (r.url)}
 				<li>

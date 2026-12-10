@@ -31,11 +31,11 @@ export const glossary = {
 	},
 	feature: {
 		term: 'feature',
-		definition: 'One input column that the model learns from, such as nozzle temperature.'
+		definition: 'One input column that the model learns from, such as clock frequency.'
 	},
 	label: {
 		term: 'label',
-		definition: 'The answer we want the model to predict, such as the strength of a part.'
+		definition: 'The answer we want the model to predict, such as the power a chip uses.'
 	},
 	training: {
 		term: 'training',
@@ -59,7 +59,7 @@ export const glossary = {
 	},
 	regression: {
 		term: 'regression',
-		definition: 'Predicting a number, such as a price in ₹ lakh or a strength in MPa.'
+		definition: 'Predicting a number, such as a price in ₹ lakh or a power in mW.'
 	},
 	classification: {
 		term: 'classification',
@@ -134,6 +134,33 @@ export const glossary = {
 	'decision-boundary': {
 		term: 'decision boundary',
 		definition: 'The line where a classifier switches from one class to the other.'
+	},
+	threshold: {
+		term: 'threshold',
+		definition:
+			'The chance above which a classifier says yes, such as "fail" when the chance is 50 % or more.'
+	},
+	'imbalanced-data': {
+		term: 'imbalanced data',
+		definition:
+			'Data where one class is much rarer than the other, such as 3 failures in 100 chips.'
+	},
+	hyperparameter: {
+		term: 'hyperparameter',
+		definition: 'A setting you choose before training, such as the maximum depth of a tree.'
+	},
+	regularisation: {
+		term: 'regularisation',
+		definition: 'A penalty on complex models during training, so they keep to simpler patterns.'
+	},
+	'explainable-ai': {
+		term: 'explainable AI',
+		definition: 'Methods that show which inputs a model relied on, in terms a person can check.'
+	},
+	'permutation-importance': {
+		term: 'permutation importance',
+		definition:
+			'How much worse a model gets when one feature is shuffled; a big drop means it relies on that feature.'
 	}
 } as const satisfies Record<string, GlossaryEntry>;
 

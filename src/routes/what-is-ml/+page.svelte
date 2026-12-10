@@ -114,7 +114,7 @@
 				<ul>
 					<li><strong>Everyday:</strong> marking emails as spam, predicting house prices.</li>
 					<li>
-						<strong>3D printing:</strong> predicting the strength of a part from its settings.
+						<strong>Engineering:</strong> predicting the power a chip uses from its voltage and clock.
 					</li>
 				</ul>
 				<p>
@@ -129,7 +129,7 @@
 				<ul>
 					<li><strong>Everyday:</strong> grouping shoppers who buy similar things.</li>
 					<li>
-						<strong>3D printing:</strong> grouping print jobs, or spotting unusual sensor readings.
+						<strong>Engineering:</strong> grouping IoT devices, or spotting unusual sensor readings.
 					</li>
 				</ul>
 				<p>
@@ -143,21 +143,21 @@
 				</p>
 				<ul>
 					<li><strong>Everyday:</strong> game-playing programs, robots learning to walk.</li>
-					<li><strong>3D printing:</strong> adjusting settings during a print, in research.</li>
+					<li><strong>Engineering:</strong> placing blocks on a chip floorplan, in research.</li>
 				</ul>
 			</GlassCard>
 		</div>
 		<p>
 			Some projects mix the first two. <strong>Semi-supervised learning</strong> uses a few labelled examples
 			and many unlabelled ones, which helps when labels are slow or costly to get, such as testing every
-			printed part.
+			chip in the lab.
 		</p>
 	</Section>
 
 	<Section id="workflow" title="The steps of an ML project">
 		<p>
 			Most ML projects follow the same eight steps. The examples follow two projects: predicting
-			house prices, and predicting the strength of a printed part. You first
+			house prices, and predicting the power a chip uses. You first
 			<Term id="training" text="train" /> a model, then use it to make a
 			<Term id="prediction" />.
 		</p>

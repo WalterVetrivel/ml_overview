@@ -2,7 +2,7 @@
 
 This is a static teaching website with no server, no accounts and no stored visitor data.
 
-If you find a security problem, please do not open a public issue. Instead, use GitHub's [private vulnerability reporting](https://github.com/WalterVetrivel/ml_for_3d_printing/security/advisories/new) for this repository. We will reply as soon as we can.
+If you find a security problem, please do not open a public issue. Instead, use GitHub's [private vulnerability reporting](https://github.com/WalterVetrivel/ml_overview/security/advisories/new) for this repository. We will reply as soon as we can.
 
 Protections in place:
 

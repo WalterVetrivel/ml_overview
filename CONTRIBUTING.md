@@ -19,12 +19,12 @@ Before writing HTML, CSS or browser JavaScript, look up the feature in the [mode
 
 ## Writing rules for page text
 
-The readers are teachers who are new to machine learning, and many read English as a second language.
+The readers are teachers, engineers and students who are new to machine learning, and many read English as a second language.
 
 - Short sentences (under 20 words), one idea per paragraph, active voice.
 - Explain each technical term the first time it appears, and add it to the glossary.
 - Use the same word for the same thing: feature, label, model, train, test, predict.
-- Give two examples for each idea: an everyday one and a 3D printing one.
+- Give two examples for each idea: an everyday one and an engineering one (electronics, embedded systems or chip design).
 - British spelling (optimisation, colour). Every number has its unit.
 - Say "Simulated data" under every chart that uses the lab data.
 

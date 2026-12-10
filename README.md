@@ -1,10 +1,10 @@
-# ML for 3D Printing
+# ML Overview
 
-A small website that teaches the basics of machine learning, with examples from 3D printing. It is the companion site for the _Machine Learning for 3D Printing_ session of the 5-day FDP on 3D Printing and Additive Manufacturing with Data Science.
+A small website that teaches the basics of machine learning, with examples from everyday life and from electronics, embedded systems and chip design. It is a reusable companion site for introductory talks and workshops on machine learning. It started as a copy of [ML for 3D Printing](https://github.com/WalterVetrivel/ml_for_3d_printing).
 
 The site is static: SvelteKit prerenders every page to plain HTML, and GitHub Pages serves the files. Models in the playground run in the visitor's browser. Nothing is sent to a server.
 
-Live site: <https://waltervetrivel.github.io/ml_for_3d_printing/>
+Live site: <https://waltervetrivel.github.io/ml_overview/>
 
 ## Run it on your computer
 
@@ -27,11 +27,11 @@ npm run preview      # serve the built site
 To build exactly as GitHub Pages serves it, set the base path:
 
 ```sh
-BASE_PATH=/ml_for_3d_printing npm run build
-BASE_PATH=/ml_for_3d_printing npm run preview
+BASE_PATH=/ml_overview npm run build
+BASE_PATH=/ml_overview npm run preview
 ```
 
-On Windows PowerShell, set the variable first: `$env:BASE_PATH="/ml_for_3d_printing"`.
+On Windows PowerShell, set the variable first: `$env:BASE_PATH="/ml_overview"`.
 
 ## Checks
 
@@ -50,8 +50,9 @@ Before the first end-to-end run, install the browser: `npx playwright install ch
 
 ```
 data/              lab datasets (simulated), the source of truth for site data
+labs/              the four lab notebooks (Google Colab) and their data
 e2e/               Playwright end-to-end and accessibility tests
-scripts/           word check, personal data check and CSP hashes
+scripts/           word check, personal data check, CSP hashes and the dataset generator (scripts/datagen/)
 src/routes/        one folder per page
 src/lib/components/shell/         page frame: menus, header, footer, back to top
 src/lib/components/ui/            cards, buttons, tooltips, pop-ups, tabs, quiz and more

@@ -16,34 +16,34 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const specs: Spec[] = [
 	{
-		file: 'prints.csv',
-		out: 'prints.json',
+		file: 'chips.csv',
+		out: 'chips.json',
 		columns: {
-			print_id: 'string',
-			filament_colour: 'string',
-			layer_height_mm: 'number',
-			nozzle_temp_c: 'number',
-			print_speed_mm_s: 'number',
-			infill_pct: 'number',
-			strength_mpa: 'number',
-			roughness_um: 'number',
+			chip_id: 'string',
+			tray_slot: 'string',
+			supply_voltage_v: 'number',
+			clock_mhz: 'number',
+			temperature_c: 'number',
+			activity_pct: 'number',
+			power_mw: 'number',
+			delay_ns: 'number',
 			result: 'string'
 		}
 	},
 	{
-		file: 'print_jobs.csv',
-		out: 'print-jobs.json',
+		file: 'sensor_nodes.csv',
+		out: 'sensor-nodes.json',
 		columns: {
-			job_id: 'string',
-			layer_height_mm: 'number',
-			print_speed_mm_s: 'number',
-			infill_pct: 'number'
+			node_id: 'string',
+			wakeups_per_hour: 'number',
+			data_kb_per_hour: 'number',
+			avg_current_ma: 'number'
 		}
 	},
 	{
-		file: 'nozzle_temperature_log.csv',
-		out: 'nozzle-log.json',
-		columns: { time_min: 'number', nozzle_temp_c: 'number', fault: 'string' }
+		file: 'supply_voltage_log.csv',
+		out: 'rail-log.json',
+		columns: { time_min: 'number', rail_voltage_v: 'number', fault: 'string' }
 	}
 ];
 
@@ -71,7 +71,7 @@ export function splitLine(line: string): string[] {
 }
 
 /**
- * Parses CSV text into rows. Empty cells become null, so the raw print log keeps its gaps for
+ * Parses CSV text into rows. Empty cells become null, so the raw chip log keeps its gaps for
  * the cleaning lesson. Throws on a missing column, a wrong field count or a bad number.
  */
 export function parseCsv(

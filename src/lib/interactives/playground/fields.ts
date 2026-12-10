@@ -1,5 +1,5 @@
 /** The three datasets in the playground's data panel. */
-export type DatasetId = 'prints' | 'jobs' | 'nozzle';
+export type DatasetId = 'chips' | 'nodes' | 'rail';
 
 /** Names, units and slider ranges for the playground's columns. */
 export type Field = {
@@ -14,68 +14,92 @@ export type Field = {
 };
 
 export const FIELDS: Record<string, Field> = {
-	layer_height_mm: {
-		label: 'Layer height',
-		short: 'Layer height (mm)',
-		unit: 'mm',
-		min: 0.1,
-		max: 0.3,
+	supply_voltage_v: {
+		label: 'Supply voltage',
+		short: 'Voltage (V)',
+		unit: 'V',
+		min: 0.8,
+		max: 1.2,
 		step: 0.01,
 		decimals: 2
 	},
-	nozzle_temp_c: {
-		label: 'Nozzle temperature',
-		short: 'Nozzle temp. (°C)',
+	clock_mhz: {
+		label: 'Clock frequency',
+		short: 'Clock (MHz)',
+		unit: 'MHz',
+		min: 200,
+		max: 900,
+		step: 10,
+		decimals: 0
+	},
+	temperature_c: {
+		label: 'Temperature',
+		short: 'Temperature (°C)',
 		unit: '°C',
-		min: 190,
-		max: 240,
+		min: 25,
+		max: 105,
 		step: 1,
 		decimals: 0
 	},
-	print_speed_mm_s: {
-		label: 'Print speed',
-		short: 'Speed (mm/s)',
-		unit: 'mm/s',
-		min: 30,
-		max: 110,
-		step: 1,
-		decimals: 0
-	},
-	infill_pct: {
-		label: 'Infill',
-		short: 'Infill (%)',
+	activity_pct: {
+		label: 'Switching activity',
+		short: 'Activity (%)',
 		unit: '%',
 		min: 10,
-		max: 90,
+		max: 60,
 		step: 1,
 		decimals: 0
 	},
-	strength_mpa: {
-		label: 'Strength',
-		short: 'Strength (MPa)',
-		unit: 'MPa',
-		min: 5,
-		max: 55,
-		step: 0.1,
-		decimals: 1
+	power_mw: {
+		label: 'Power',
+		short: 'Power (mW)',
+		unit: 'mW',
+		min: 0,
+		max: 1600,
+		step: 1,
+		decimals: 0
 	},
-	roughness_um: {
-		label: 'Surface roughness',
-		short: 'Roughness (µm)',
-		unit: 'µm',
-		min: 5,
-		max: 16,
-		step: 0.1,
-		decimals: 1
+	delay_ns: {
+		label: 'Path delay',
+		short: 'Delay (ns)',
+		unit: 'ns',
+		min: 1,
+		max: 1.9,
+		step: 0.01,
+		decimals: 2
 	}
 };
 
-/** Print jobs have a wider range of settings than the print log. */
-export const JOB_FIELDS: Record<string, Field> = {
+/** The sensor nodes have their own columns. */
+export const NODE_FIELDS: Record<string, Field> = {
 	...FIELDS,
-	layer_height_mm: { ...FIELDS.layer_height_mm, min: 0.06, max: 0.34 },
-	print_speed_mm_s: { ...FIELDS.print_speed_mm_s, min: 27, max: 130 },
-	infill_pct: { ...FIELDS.infill_pct, min: 5, max: 45 }
+	wakeups_per_hour: {
+		label: 'Wake-ups per hour',
+		short: 'Wake-ups (per h)',
+		unit: 'per h',
+		min: 0,
+		max: 70,
+		step: 1,
+		decimals: 0
+	},
+	data_kb_per_hour: {
+		label: 'Data sent per hour',
+		short: 'Data (kB/h)',
+		unit: 'kB/h',
+		min: 0,
+		max: 160,
+		step: 1,
+		decimals: 0
+	},
+	avg_current_ma: {
+		label: 'Average current',
+		short: 'Current (mA)',
+		unit: 'mA',
+		min: 0,
+		max: 45,
+		step: 0.1,
+		decimals: 1
+	}
 };
 
 export const field = (key: string): Field => FIELDS[key];

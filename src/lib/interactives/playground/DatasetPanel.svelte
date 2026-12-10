@@ -3,28 +3,32 @@
 	import ChoiceGroup from '#lib/components/ui/ChoiceGroup.svelte';
 	import DataTable from '#lib/components/ui/DataTable.svelte';
 	import type { DatasetId } from './fields.ts';
-	import { cleanPrints, nozzleLog, printJobs, prints } from '#lib/data/datasets.ts';
+	import { cleanChips, chips, railLog, sensorNodes } from '#lib/data/datasets.ts';
 
 	/**
 	 * The playground's data: the dataset names in one row, and a button that opens the first
 	 * 10 rows of the one in use. Each kind of model has its own dataset, so the names only show
 	 * which one is loaded: the others are turned off.
 	 */
-	let { dataset = 'prints' }: { dataset?: DatasetId } = $props();
+	let { dataset = 'chips' }: { dataset?: DatasetId } = $props();
 
 	type Row = Record<string, string | number | null>;
-	const clean = cleanPrints();
+	const clean = cleanChips();
 	const sets: Record<DatasetId, { file: string; rows: Row[]; size: string }> = {
-		prints: {
-			file: 'prints.csv',
+		chips: {
+			file: 'chips.csv',
 			rows: clean,
-			size: `${clean.length} prints, after removing empty and repeated rows (${prints.length} before)`
+			size: `${clean.length} chips, after removing empty and repeated rows (${chips.length} before)`
 		},
-		jobs: { file: 'print_jobs.csv', rows: printJobs, size: `${printJobs.length} print jobs` },
-		nozzle: {
-			file: 'nozzle_temperature_log.csv',
-			rows: nozzleLog,
-			size: `${nozzleLog.length.toLocaleString('en')} readings, one every 5 seconds`
+		nodes: {
+			file: 'sensor_nodes.csv',
+			rows: sensorNodes,
+			size: `${sensorNodes.length} sensor nodes`
+		},
+		rail: {
+			file: 'supply_voltage_log.csv',
+			rows: railLog,
+			size: `${railLog.length.toLocaleString('en')} readings, one every 5 seconds`
 		}
 	};
 	let options = $derived(
@@ -63,7 +67,7 @@
 	</div>
 	<div class="data" id="{id}-data" hidden={!open}>
 		{#if open}
-			<p class="size">{set.size}. Simulated data; no real print was measured.</p>
+			<p class="size">{set.size}. Simulated data; no real chip or board was measured.</p>
 			<DataTable caption="First 10 rows of {set.file}" {columns} rows={set.rows.slice(0, 10)} />
 		{/if}
 	</div>
