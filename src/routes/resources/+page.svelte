@@ -1,17 +1,18 @@
 <script lang="ts">
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
+	import FolderGit from '@lucide/svelte/icons/folder-git-2';
 	import Page from '#lib/components/shell/Page.svelte';
 	import Section from '#lib/components/shell/Section.svelte';
 	import LinkButton from '#lib/components/ui/LinkButton.svelte';
 	import ExternalLink from '#lib/components/ui/ExternalLink.svelte';
 	import { pages } from '#lib/content/pages.ts';
 	import { glossary } from '#lib/content/glossary.ts';
-	import { LABS_FOLDER, labs, learning, papers } from '#lib/content/resources.ts';
+	import { DRIVE_FOLDER, LABS_FOLDER, labs, learning, papers } from '#lib/content/resources.ts';
 
 	const link = pages[6];
 	const sections = [
-		{ id: 'labs', title: 'Lab notebooks' },
+		{ id: 'labs', title: 'Slides and lab notebooks' },
 		{ id: 'reading', title: 'Further reading' },
 		{ id: 'glossary', title: 'Glossary' }
 	];
@@ -25,19 +26,25 @@
 <Page {link} {sections}>
 	{#snippet lead()}
 		<p>
-			Four lab notebooks to practise with, papers and courses to read next, and every term used on
-			this site.
+			The slides, four lab notebooks to practise with, papers and courses to read next, and every
+			term used on this site.
 		</p>
 	{/snippet}
 
-	<Section id="labs" title="Lab notebooks">
+	<Section id="labs" title="Slides and lab notebooks">
 		<p>
-			The labs run in Google Colab, so you only need a browser and a Google account. Each link opens
-			the notebook in Colab. Save your own copy (File, then Save a copy in Drive) before you change
-			it. The notebooks use the same simulated data as this site.
+			The shared folder holds the slides and the lab notebooks. The labs run in Google Colab, so you
+			only need a browser and a Google account. Each lab link below opens the notebook in Colab.
+			Save your own copy (File, then Save a copy in Drive) before you change it. The notebooks use
+			the same simulated data as this site.
 		</p>
 		<p class="folder-link">
-			<LinkButton href={LABS_FOLDER} external icon={FolderOpen}>See all lab files</LinkButton>
+			<LinkButton href={DRIVE_FOLDER} external icon={FolderOpen}>
+				Open the slides and labs folder
+			</LinkButton>
+			<LinkButton href={LABS_FOLDER} external variant="secondary" icon={FolderGit}>
+				Lab files on GitHub
+			</LinkButton>
 		</p>
 		<h3>Labs</h3>
 		<ul class="link-list">
@@ -92,6 +99,12 @@
 </Page>
 
 <style>
+	.folder-link {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
 	/* A plain list split by thin lines; the whole row is the link. */
 	.link-list {
 		margin: 0;

@@ -6,7 +6,10 @@ export const GITHUB = 'https://github.com/WalterVetrivel';
 export const COLLEGE = 'https://kiot.ac.in/';
 export const DEPARTMENT = 'https://www.linkedin.com/showcase/cse-kiot/posts/';
 export const REPOSITORY = 'https://github.com/WalterVetrivel/ml_overview';
-/** The lab notebooks and their data live in the repository's labs/ folder. */
+/** The shared Google Drive folder with the slides and the lab notebooks. */
+export const DRIVE_FOLDER =
+	'https://drive.google.com/drive/folders/1126w6wAW2SFarQXWHqo7IeGQCXmPNrEH?usp=sharing';
+/** The lab notebooks and their data also live in the repository's labs/ folder. */
 export const LABS_FOLDER = `${REPOSITORY}/tree/main/labs`;
 /** Opens a notebook from the repository straight in Google Colab. */
 const colab = (file: string) =>

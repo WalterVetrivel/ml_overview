@@ -45,7 +45,7 @@ export const pages: readonly PageLink[] = [
 	{
 		path: 'resources/',
 		title: 'Resources',
-		description: 'Lab notebooks, further reading and a glossary.'
+		description: 'Slides, lab notebooks, further reading and a glossary.'
 	},
 	{
 		path: 'about/',
