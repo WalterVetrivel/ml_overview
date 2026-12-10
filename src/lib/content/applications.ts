@@ -1,9 +1,9 @@
-/** Where ML is used: everyday examples and the deck's 3D printing table (slide 30). */
+/** Where ML is used: everyday examples, then examples from chips and cyber-physical systems. */
 export type AppType = 'classification' | 'regression' | 'clustering' | 'anomaly' | 'generative';
 
 export type Application = {
 	id: string;
-	group: 'everyday' | 'printing';
+	group: 'everyday' | 'chips' | 'systems';
 	title: string;
 	/** One or two sentences: what goes in, and what the model gives back. */
 	description: string;
@@ -52,13 +52,6 @@ export const applications: Application[] = [
 		type: 'anomaly'
 	},
 	{
-		id: 'screening',
-		group: 'everyday',
-		title: 'Medical screening',
-		description: 'Uses test results or a scan to say whether a disease is likely or not likely.',
-		type: 'classification'
-	},
-	{
 		id: 'travel-time',
 		group: 'everyday',
 		title: 'Travel time in map apps',
@@ -66,56 +59,106 @@ export const applications: Application[] = [
 		type: 'regression'
 	},
 	{
-		id: 'parameters',
-		group: 'printing',
-		title: 'Parameter optimisation',
+		id: 'assistants',
+		group: 'everyday',
+		title: 'Chat assistants',
 		description:
-			'Predicts how layer height, temperature, speed and infill affect a part, then searches for the best settings.',
+			'Writes a reply one word at a time, after learning patterns from a very large amount of text.',
+		type: 'generative'
+	},
+	{
+		id: 'power-timing',
+		group: 'chips',
+		title: 'Power and timing estimates',
+		description:
+			'Predicts the power and the slowest path delay of a design early, before slow full sign-off runs.',
 		type: 'regression'
 	},
 	{
-		id: 'properties',
-		group: 'printing',
-		title: 'Property prediction',
+		id: 'hotspots',
+		group: 'chips',
+		title: 'Routing hotspot prediction',
 		description:
-			'Predicts the strength or surface roughness of a part from its print settings and material.',
-		type: 'regression'
-	},
-	{
-		id: 'defects',
-		group: 'printing',
-		title: 'Defect detection',
-		description: 'Looks at a camera image of each layer and labels it good, stringing or warping.',
+			'Looks at a placed layout and marks the regions likely to have routing congestion or design rule errors.',
 		type: 'classification'
 	},
 	{
-		id: 'sensor-anomalies',
-		group: 'printing',
-		title: 'Sensor alerts',
+		id: 'wafer-maps',
+		group: 'chips',
+		title: 'Wafer map defects',
 		description:
-			'Learns normal temperature and vibration readings and flags unusual ones, such as a clog or thermal runaway.',
+			'Classifies the pattern of failed dies on a wafer test map, such as a ring, a scratch or a centre cluster.',
+		type: 'classification'
+	},
+	{
+		id: 'test-outliers',
+		group: 'chips',
+		title: 'Test outlier screening',
+		description:
+			'Flags chips whose test readings, such as leakage current, sit far from their neighbours, even when they pass every limit.',
 		type: 'anomaly'
 	},
 	{
-		id: 'time-cost',
-		group: 'printing',
-		title: 'Print time and cost',
-		description: 'Predicts the minutes, grams of material and cost of a print from its G-code.',
+		id: 'design-tuning',
+		group: 'chips',
+		title: 'Design tool tuning',
+		description:
+			'Learns which synthesis and place-and-route settings give the best power, performance and area, and suggests settings to try.',
 		type: 'regression'
 	},
 	{
-		id: 'job-groups',
-		group: 'printing',
-		title: 'Grouping print jobs',
+		id: 'code-generation',
+		group: 'chips',
+		title: 'Hardware code assistants',
+		description: 'Suggests Verilog or test bench code from a plain description of the circuit.',
+		type: 'generative'
+	},
+	{
+		id: 'predictive-maintenance',
+		group: 'systems',
+		title: 'Predictive maintenance',
 		description:
-			'Groups past print jobs with similar settings, such as fast drafts and slow fine prints, without any labels.',
+			'Learns normal motor vibration and current, and flags unusual readings days before a bearing fails.',
+		type: 'anomaly'
+	},
+	{
+		id: 'battery',
+		group: 'systems',
+		title: 'Battery state of charge',
+		description:
+			'Predicts the charge left in a battery from its voltage, current and temperature over time.',
+		type: 'regression'
+	},
+	{
+		id: 'device-groups',
+		group: 'systems',
+		title: 'Grouping IoT devices',
+		description:
+			'Groups network devices by how often they wake up and how much data they send, without any labels.',
 		type: 'clustering'
 	},
 	{
-		id: 'generative',
-		group: 'printing',
-		title: 'Generative design',
-		description: 'Suggests new part shapes that carry the given loads with less material.',
-		type: 'generative'
+		id: 'driver-assist',
+		group: 'systems',
+		title: 'Driver assistance',
+		description:
+			'Classifies objects in camera and radar data, such as a person, a cyclist or a car, many times a second.',
+		type: 'classification'
+	},
+	{
+		id: 'signal-classification',
+		group: 'systems',
+		title: 'Radio signal recognition',
+		description:
+			'Recognises the modulation type of a received radio signal from its samples, to share the spectrum better.',
+		type: 'classification'
+	},
+	{
+		id: 'smart-grid',
+		group: 'systems',
+		title: 'Load forecasting',
+		description:
+			"Predicts tomorrow's electricity demand in each hour from past demand, weather and the day of the week.",
+		type: 'regression'
 	}
 ];

@@ -4,6 +4,7 @@
 	import Brain from '@lucide/svelte/icons/brain';
 	import Database from '@lucide/svelte/icons/database';
 	import ChartScatter from '@lucide/svelte/icons/chart-scatter';
+	import Gauge from '@lucide/svelte/icons/gauge';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import UserRound from '@lucide/svelte/icons/user-round';
@@ -18,6 +19,7 @@
 		'what-is-ml/': 'sky',
 		'data/': 'green',
 		'models/': 'orange',
+		'evaluate/': 'navy',
 		'playground/': 'purple',
 		'resources/': 'sky',
 		'about/': 'navy'
@@ -27,6 +29,7 @@
 		'what-is-ml/': Brain,
 		'data/': Database,
 		'models/': ChartScatter,
+		'evaluate/': Gauge,
 		'playground/': FlaskConical,
 		'resources/': BookOpen,
 		'about/': UserRound

@@ -5,7 +5,7 @@
 
 	/**
 	 * One result number with its name, unit and a plain meaning, such as "On average the
-	 * prediction misses by 2.1 MPa". `more` adds a "What does this mean?" button that opens a modal.
+	 * prediction misses by 30 mW". `more` adds a "What does this mean?" button that opens a modal.
 	 */
 	type Props = {
 		name: string;

@@ -2,13 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { pages } from '../src/lib/content/pages.ts';
 
-const base = '/ml_for_3d_printing';
+const base = '/ml_overview';
 
 const routes = [
 	...pages.map((p) => ({
 		path: p.path,
 		title: p.title,
-		heading: p.path === '' ? 'Machine learning for 3D printing' : p.title
+		heading: p.path === '' ? 'An overview of machine learning' : p.title
 	})),
 	{ path: 'styleguide/', title: 'Style guide', heading: 'Style guide' }
 ];
@@ -101,7 +101,7 @@ test('every menu link opens its page', async ({ page, isMobile }) => {
 		if (isMobile) await page.getByRole('button', { name: 'Open the page menu' }).click();
 		await nav.getByRole('link', { name: p.title, exact: true }).click();
 		await expect(page.locator('h1:not(dialog h1)')).toHaveText(
-			p.path === '' ? 'Machine learning for 3D printing' : p.title
+			p.path === '' ? 'An overview of machine learning' : p.title
 		);
 		if (isMobile) await page.getByRole('button', { name: 'Open the page menu' }).click();
 		await expect(nav.getByRole('link', { name: p.title, exact: true })).toHaveAttribute(

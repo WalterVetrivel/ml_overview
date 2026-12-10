@@ -12,7 +12,7 @@
 	import jpg320 from '#lib/assets/images/walter-320.jpg';
 	import jpg640 from '#lib/assets/images/walter-640.jpg';
 
-	const link = pages[6];
+	const link = pages[7];
 	const sections = [
 		{ id: 'author', title: 'About the author' },
 		{ id: 'site', title: 'About this site' },
@@ -79,22 +79,23 @@
 
 	<Section id="site" title="About this site">
 		<p>
-			This site goes with the <strong>machine learning</strong> session of the Faculty Development
-			Programme on <strong>3D Printing and Additive Manufacturing with Data Science</strong>. It
-			covers the same ideas as the slides, in more depth, with examples you can try.
+			This site is a short, reusable introduction to <strong>machine learning</strong>. It goes with
+			talks and workshops on the topic, and covers the same ideas as the slides in more depth, with
+			examples you can try. The examples come from everyday life and from electronics, embedded
+			systems and chip design.
 		</p>
 		<p>
-			The programme is organised by the
+			It is made in the
 			<ExternalLink href={DEPARTMENT}>Department of Computer Science and Engineering</ExternalLink>,
 			Knowledge Institute of Technology, Salem.
 		</p>
 		<p>
-			It is for <strong>teachers who are new to machine learning</strong>. You do not need to know
-			how to code to use it.
+			It is for <strong>teachers, engineers and students who are new to machine learning</strong>.
+			You do not need to know how to code to use it.
 		</p>
 		<p>
 			All data on this site is <strong>simulated</strong>. It comes from the same notebooks as the
-			labs, and no real print was measured.
+			labs, and no real chip or board was measured.
 		</p>
 	</Section>
 

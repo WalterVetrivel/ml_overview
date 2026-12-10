@@ -2,31 +2,31 @@
 	import XYChart from '#lib/components/charts/XYChart.svelte';
 	import type { Scales } from '#lib/components/charts/types.ts';
 	import Slider from '#lib/components/ui/Slider.svelte';
-	import { nozzleLog } from '#lib/data/datasets.ts';
+	import { railLog } from '#lib/data/datasets.ts';
 	import { zScoreFlags } from '#lib/ml/index.ts';
 
 	/**
-	 * Anomaly detection on the nozzle temperature log (Lab 3). A reading is flagged when it is more
+	 * Anomaly detection on the supply voltage log (Lab 3). A reading is flagged when it is more
 	 * than a set number of standard deviations from the average. Higher sensitivity means a lower
-	 * limit, so more readings are flagged. The longest hot run is labelled.
+	 * limit, so more readings are flagged. The longest high run is labelled.
 	 */
-	const temps = nozzleLog.map((r) => r.nozzle_temp_c);
+	const volts = railLog.map((r) => r.rail_voltage_v);
 	let sensitivity = $state(3);
 	let limit = $derived(4.25 - 0.5 * sensitivity);
-	let flags = $derived(zScoreFlags(temps, limit));
-	let flagged = $derived(nozzleLog.filter((_, i) => flags[i]));
+	let flags = $derived(zScoreFlags(volts, limit));
+	let flagged = $derived(railLog.filter((_, i) => flags[i]));
 	let realFaults = $derived(flagged.filter((r) => r.fault !== 'none').length);
 
-	const average = temps.reduce((s, v) => s + v, 0) / temps.length;
+	const average = volts.reduce((s, v) => s + v, 0) / volts.length;
 
 	/** The longest run of flagged readings above the average, if any. */
-	let hotRun = $derived.by(() => {
+	let highRun = $derived.by(() => {
 		let best: { start: number; end: number } | null = null;
 		let start = -1;
 		for (let i = 0; i <= flags.length; i++) {
-			const hot = i < flags.length && flags[i] && temps[i] > average;
-			if (hot && start < 0) start = i;
-			if (!hot && start >= 0) {
+			const high = i < flags.length && flags[i] && volts[i] > average;
+			if (high && start < 0) start = i;
+			if (!high && start >= 0) {
 				if (!best || i - 1 - start > best.end - best.start) best = { start, end: i - 1 };
 				start = -1;
 			}
@@ -36,14 +36,14 @@
 
 	let series = $derived([
 		{
-			name: 'Nozzle temperature',
-			points: nozzleLog.map((r) => ({ x: r.time_min, y: r.nozzle_temp_c })),
+			name: 'Rail voltage',
+			points: railLog.map((r) => ({ x: r.time_min, y: r.rail_voltage_v })),
 			slot: 0,
 			draw: 'line' as const
 		},
 		{
 			name: 'Flagged as unusual',
-			points: flagged.map((r) => ({ x: r.time_min, y: r.nozzle_temp_c })),
+			points: flagged.map((r) => ({ x: r.time_min, y: r.rail_voltage_v })),
 			slot: 3,
 			draw: 'points' as const
 		}
@@ -64,33 +64,33 @@
 			/>
 			<p aria-live="polite">
 				Flags readings more than <strong>{limit.toFixed(2)}</strong> standard deviations from the
-				average of {average.toFixed(1)} °C:
-				<strong>{flagged.length} of {temps.length}</strong> readings flagged, {realFaults} of them during
+				average of {average.toFixed(3)} V:
+				<strong>{flagged.length} of {volts.length}</strong> readings flagged, {realFaults} of them during
 				a real fault.
-				{#if hotRun}
-					A run of {hotRun.end - hotRun.start + 1} hot readings from minute
-					{Math.round(nozzleLog[hotRun.start].time_min)} looks like a possible thermal runaway.
+				{#if highRun}
+					A run of {highRun.end - highRun.start + 1} high readings from minute
+					{Math.round(railLog[highRun.start].time_min)} looks like the voltage regulator drifting.
 				{/if}
 			</p>
 		</div>
 		<div class="chart-side">
 			<XYChart
-				title="Nozzle temperature during a three-hour print"
-				summary="The temperature stays near 210 °C, with a few odd readings and a steady climb near the end. Diamonds mark readings the rule flags."
+				title="Supply rail voltage on an embedded board over three hours"
+				summary="The voltage stays near 3.3 V, with a few odd readings, a short dip and a steady climb near the end. Diamonds mark readings the rule flags."
 				xLabel="Time (minutes)"
-				yLabel="Nozzle temperature (°C)"
+				yLabel="Rail voltage (V)"
 				{series}
 				kind="line"
-				yDomain={[175, 255]}
-				decimals={1}
+				yDomain={[2.95, 3.75]}
+				decimals={3}
 			>
 				{#snippet overlay(s: Scales)}
-					{#if hotRun}
-						{@const x0 = s.x(nozzleLog[hotRun.start].time_min)}
-						{@const x1 = s.x(nozzleLog[hotRun.end].time_min)}
+					{#if highRun}
+						{@const x0 = s.x(railLog[highRun.start].time_min)}
+						{@const x1 = s.x(railLog[highRun.end].time_min)}
 						<g class="run" aria-hidden="true">
 							<rect x={x0 - 4} y={s.top} width={x1 - x0 + 8} height={s.bottom - s.top} />
-							<text x={x0 - 8} y={s.top + 16} text-anchor="end">Possible thermal runaway</text>
+							<text x={x0 - 8} y={s.top + 16} text-anchor="end">Possible regulator drift</text>
 						</g>
 					{/if}
 				{/snippet}

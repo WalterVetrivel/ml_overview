@@ -6,41 +6,44 @@
 	import DataTable from '#lib/components/ui/DataTable.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import type { ModelWorker } from '#lib/client/ml-worker.ts';
-	import { cleanPrints, printJobs } from '#lib/data/datasets.ts';
+	import { cleanChips, sensorNodes } from '#lib/data/datasets.ts';
 	import {
-		JOB_FEATURES,
-		PRINT_FEATURES,
+		NODE_FEATURES,
+		CHIP_FEATURES,
 		type ClusterDataset,
 		type ClusteringResult
 	} from '#lib/ml/playground.ts';
 	import ReadMore from '#lib/components/ui/ReadMore.svelte';
-	import { FIELDS, JOB_FIELDS, readSeed, SEED } from './fields.ts';
+	import { FIELDS, NODE_FIELDS, readSeed, SEED } from './fields.ts';
 	import TrainBar from './TrainBar.svelte';
 
-	/** Clustering: K-means finds groups of similar prints or print jobs, with no labels. */
+	/** Clustering: K-means finds groups of similar sensor nodes or chips, with no labels. */
 	let { worker }: { worker: ModelWorker | null } = $props();
 
 	const sources = {
-		jobs: {
-			rows: printJobs as Record<string, unknown>[],
-			features: JOB_FEATURES,
-			fields: JOB_FIELDS
+		nodes: {
+			rows: sensorNodes as Record<string, unknown>[],
+			features: NODE_FEATURES,
+			fields: NODE_FIELDS
 		},
-		prints: {
-			rows: cleanPrints() as Record<string, unknown>[],
-			features: PRINT_FEATURES,
+		chips: {
+			rows: cleanChips() as Record<string, unknown>[],
+			features: CHIP_FEATURES,
 			fields: FIELDS
 		}
 	};
 	const datasetOptions: { value: ClusterDataset; label: string }[] = [
-		{ value: 'jobs', label: 'Print jobs (180)' },
-		{ value: 'prints', label: 'Print log (286)' }
+		{ value: 'nodes', label: 'Sensor nodes (180)' },
+		{ value: 'chips', label: 'Chip tests (287)' }
 	];
 	const kOptions = ['2', '3', '4'].map((k) => ({ value: k, label: k }));
-	const START: string[] = ['print_speed_mm_s', 'infill_pct'];
+	const START: Record<ClusterDataset, string[]> = {
+		nodes: ['wakeups_per_hour', 'avg_current_ma'],
+		chips: ['clock_mhz', 'activity_pct']
+	};
 
-	let dataset = $state<ClusterDataset>('jobs');
-	let features = $state<string[]>([...START]);
+	let dataset = $state<ClusterDataset>('nodes');
+	let features = $state<string[]>([...START.nodes]);
 	let k = $state('3');
 	let seed = $state(String(SEED));
 	let seedInput = $state<HTMLInputElement>();
@@ -55,7 +58,7 @@
 	let used = $state<{ dataset: ClusterDataset; features: string[]; k: number } | null>(null);
 
 	let featureOptions = $derived(
-		sources[dataset].features.map((f) => ({ value: f, label: FIELDS[f].label }))
+		sources[dataset].features.map((f) => ({ value: f, label: sources[dataset].fields[f].label }))
 	);
 
 	function checkFeatures(): string {
@@ -88,8 +91,8 @@
 	}
 
 	function reset() {
-		dataset = 'jobs';
-		features = [...START];
+		dataset = 'nodes';
+		features = [...START[dataset]];
 		k = '3';
 		seed = String(SEED);
 		featureError = seedError = '';
@@ -101,7 +104,7 @@
 		const keep = features.filter((f) =>
 			(sources[dataset].features as readonly string[]).includes(f)
 		);
-		features = keep.length >= 2 ? keep : [...START];
+		features = keep.length >= 2 ? keep : [...START[dataset]];
 		changed = true;
 	}
 
@@ -131,7 +134,7 @@
 					group: NAMES[c],
 					count: result!.sizes[c],
 					...Object.fromEntries(
-						used!.features.map((f, j) => [f, Number(avg[j].toFixed(FIELDS[f].decimals + 1))])
+						used!.features.map((f, j) => [f, Number(avg[j].toFixed(NODE_FIELDS[f].decimals + 1))])
 					)
 				}))
 			: []
@@ -143,7 +146,7 @@
 					{ key: 'count', label: 'Rows', numeric: true },
 					...used.features.map((f) => ({
 						key: f,
-						label: `Average ${FIELDS[f].short}`,
+						label: `Average ${NODE_FIELDS[f].short}`,
 						numeric: true
 					}))
 				]
@@ -209,7 +212,7 @@
 			{@const fx = source.fields[used.features[0]]}
 			{@const fy = source.fields[used.features[1]]}
 			<XYChart
-				title="{used.k} groups of {used.dataset === 'jobs' ? 'print jobs' : 'prints'}"
+				title="{used.k} groups of {used.dataset === 'nodes' ? 'sensor nodes' : 'chips'}"
 				summary="Each point is one row, coloured and shaped by its group. Crosses mark the middle of each group."
 				xLabel={fx.short}
 				yLabel={fy.short}
@@ -236,12 +239,12 @@
 				<p>
 					K-means puts each row in the group with the nearest middle point, then moves each middle
 					point to the average of its group, and repeats until nothing changes. The features are
-					scaled first, so a big number such as speed does not count more than a small one such as
-					layer height.
+					scaled first, so a big number such as data sent per hour does not count more than a small
+					one such as current in mA.
 				</p>
 				<p>
 					The groups have no names: you decide what they mean by reading the averages. For example,
-					a group with thick layers and high speed looks like draft prints.
+					a group with high current and lots of data looks like camera nodes.
 				</p>
 				<p><ReadMore path="models/" section="clustering" text="Read more about clustering" /></p>
 			</Modal>

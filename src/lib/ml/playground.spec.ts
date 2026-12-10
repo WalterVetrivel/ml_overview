@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPrints, nozzleLog, printJobs } from '#lib/data/datasets.ts';
+import { cleanChips, railLog, sensorNodes } from '#lib/data/datasets.ts';
 import {
 	handle,
 	parseRequest,
@@ -9,12 +9,12 @@ import {
 	type Session
 } from './playground.ts';
 
-const data = { prints: cleanPrints(), jobs: printJobs, nozzle: nozzleLog };
+const data = { chips: cleanChips(), nodes: sensorNodes, rail: railLog };
 const regression = {
 	id: 1,
 	kind: 'regression',
-	target: 'strength_mpa',
-	features: ['infill_pct', 'layer_height_mm'],
+	target: 'power_mw',
+	features: ['activity_pct', 'supply_voltage_v'],
 	model: 'linear',
 	testShare: 0.2,
 	seed: 42
@@ -32,7 +32,7 @@ describe('parseRequest', () => {
 			{ ...regression, id: -1 },
 			{ ...regression, target: 'result' },
 			{ ...regression, features: [] },
-			{ ...regression, features: ['infill_pct', 'infill_pct'] },
+			{ ...regression, features: ['activity_pct', 'activity_pct'] },
 			{ ...regression, features: ['__proto__'] },
 			{ ...regression, model: 'forest' },
 			{ ...regression, testShare: 0.9 },
@@ -40,16 +40,16 @@ describe('parseRequest', () => {
 			{
 				id: 1,
 				kind: 'clustering',
-				dataset: 'jobs',
-				features: ['nozzle_temp_c', 'infill_pct'],
+				dataset: 'nodes',
+				features: ['clock_mhz', 'activity_pct'],
 				k: 3,
 				seed: 1
 			},
 			{
 				id: 1,
 				kind: 'clustering',
-				dataset: 'jobs',
-				features: ['infill_pct', 'print_speed_mm_s'],
+				dataset: 'nodes',
+				features: ['activity_pct', 'temperature_c'],
 				k: 9,
 				seed: 1
 			},
@@ -84,7 +84,7 @@ describe('handle', () => {
 		expect(res.ok).toBe(true);
 		const r = (res as { result: RegressionResult }).result;
 		expect(r.actual).toHaveLength(57);
-		expect(r.trainSize).toBe(229);
+		expect(r.trainSize).toBe(230);
 		expect(r.r2).toBeGreaterThan(0.3);
 		expect(r.mae).toBeLessThan(r.baselineMae);
 		const what = handle(
@@ -109,7 +109,7 @@ describe('handle', () => {
 				{
 					id: 5,
 					kind: 'classification',
-					features: ['print_speed_mm_s', 'nozzle_temp_c'],
+					features: ['temperature_c', 'clock_mhz'],
 					model,
 					testShare: 0.2,
 					seed: 42
@@ -120,17 +120,17 @@ describe('handle', () => {
 			const r = (res as { result: ClassificationResult }).result;
 			expect(r.proba.every((p) => p >= 0 && p <= 1)).toBe(true);
 			expect(r.grid?.proba).toHaveLength(1600);
-			expect(r.points).toHaveLength(229);
+			expect(r.points).toHaveLength(230);
 		}
 	});
 
-	it('clusters print jobs and flags nozzle readings', () => {
+	it('clusters sensor nodes and flags supply voltage readings', () => {
 		const c = handle(
 			{
 				id: 6,
 				kind: 'clustering',
-				dataset: 'jobs',
-				features: [...['layer_height_mm', 'print_speed_mm_s']],
+				dataset: 'nodes',
+				features: [...['supply_voltage_v', 'temperature_c']],
 				k: 3,
 				seed: 42
 			},

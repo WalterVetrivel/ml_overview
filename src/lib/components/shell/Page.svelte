@@ -48,7 +48,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Machine Learning for 3D Printing: simple explanations, interactive examples and a playground."
+		content="Machine learning overview: simple explanations, interactive examples and a playground."
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	{#if noindex}

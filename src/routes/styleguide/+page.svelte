@@ -2,7 +2,7 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Brain from '@lucide/svelte/icons/brain';
 	import Database from '@lucide/svelte/icons/database';
-	import Printer from '@lucide/svelte/icons/printer';
+	import Cpu from '@lucide/svelte/icons/cpu';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Page from '#lib/components/shell/Page.svelte';
 	import Section from '#lib/components/shell/Section.svelte';
@@ -37,16 +37,18 @@
 	import SurvivorPlane from '#lib/interactives/SurvivorPlane.svelte';
 	import SplitGrid from '#lib/interactives/SplitGrid.svelte';
 	import FitTheLine from '#lib/interactives/FitTheLine.svelte';
-	import ClassifyAPrint from '#lib/interactives/ClassifyAPrint.svelte';
+	import ClassifyAChip from '#lib/interactives/ClassifyAChip.svelte';
 	import KMeansStepper from '#lib/interactives/KMeansStepper.svelte';
 	import AnomalySlider from '#lib/interactives/AnomalySlider.svelte';
 	import FitDegree from '#lib/interactives/FitDegree.svelte';
+	import ThresholdCost from '#lib/interactives/ThresholdCost.svelte';
+	import FeatureImportance from '#lib/interactives/FeatureImportance.svelte';
 	import ConfusionMatrix from '#lib/components/charts/ConfusionMatrix.svelte';
 	import type { QuizQuestion } from '#lib/content/quizzes.ts';
 	import DataTable from '#lib/components/ui/DataTable.svelte';
 	import XYChart from '#lib/components/charts/XYChart.svelte';
 	import BarChart from '#lib/components/charts/BarChart.svelte';
-	import PrinterIllustration from '#lib/components/illustrations/PrinterIllustration.svelte';
+	import ChipIllustration from '#lib/components/illustrations/ChipIllustration.svelte';
 	import DataToModelIllustration from '#lib/components/illustrations/DataToModelIllustration.svelte';
 	import AlgorithmIllustration from '#lib/components/illustrations/AlgorithmIllustration.svelte';
 	import { algorithms } from '#lib/content/algorithms.ts';
@@ -91,16 +93,16 @@
 			section: 'tables',
 			options: [
 				{
-					text: 'The measured strength of each part',
+					text: 'The measured power of each chip',
 					correct: true,
 					explain: 'It is the answer we want to predict.'
 				},
-				{ text: 'The nozzle temperature', explain: 'This is an input, called a feature.' }
+				{ text: 'The clock frequency', explain: 'This is an input, called a feature.' }
 			]
 		},
 		{
 			id: 'styleguide-set-2',
-			question: 'Grouping print jobs with no answers is which type of learning?',
+			question: 'Grouping sensor nodes with no answers is which type of learning?',
 			options: [
 				{
 					text: 'Unsupervised',
@@ -128,8 +130,8 @@
 	];
 
 	let notify = $state(true);
-	let temperature = $state(210);
-	let speed = $state(60);
+	let voltage = $state(1);
+	let clock = $state(600);
 
 	const tabs = [
 		{ id: 'regression', label: 'Regression' },
@@ -137,37 +139,37 @@
 		{ id: 'clustering', label: 'Clustering' }
 	];
 
-	type PrintRow = {
+	type ChipRow = {
 		id: string;
-		nozzle: number;
-		speed: number;
-		layer: number | null;
+		volts: number;
+		clock: number;
+		temp: number | null;
 		result: string;
 	};
-	const rows: PrintRow[] = [
-		{ id: 'P-001', nozzle: 205, speed: 50, layer: 0.2, result: 'Pass' },
-		{ id: 'P-002', nozzle: 215, speed: 70, layer: 0.28, result: 'Fail' },
-		{ id: 'P-003', nozzle: 210, speed: 60, layer: null, result: 'Pass' },
-		{ id: 'P-004', nozzle: 198, speed: 45, layer: 0.12, result: 'Pass' }
+	const rows: ChipRow[] = [
+		{ id: 'C-001', volts: 1.11, clock: 650, temp: 25, result: 'Pass' },
+		{ id: 'C-002', volts: 0.85, clock: 900, temp: 55, result: 'Fail' },
+		{ id: 'C-003', volts: 1.08, clock: 300, temp: null, result: 'Pass' },
+		{ id: 'C-004', volts: 0.98, clock: 750, temp: 28, result: 'Pass' }
 	];
 
-	const strength = [
-		{ x: 10, y: 21 },
-		{ x: 15, y: 24 },
-		{ x: 20, y: 27.5 },
-		{ x: 25, y: 29 },
-		{ x: 30, y: 33 },
-		{ x: 40, y: 37 },
-		{ x: 50, y: 41 },
-		{ x: 60, y: 43.5 }
+	const power = [
+		{ x: 10, y: 120 },
+		{ x: 15, y: 165 },
+		{ x: 20, y: 205 },
+		{ x: 25, y: 250 },
+		{ x: 30, y: 300 },
+		{ x: 40, y: 390 },
+		{ x: 50, y: 480 },
+		{ x: 60, y: 575 }
 	];
-	const pla = strength.map((p) => ({ x: p.x, y: p.y }));
-	const petg = strength.map((p) => ({ x: p.x, y: p.y * 0.85 + 2 }));
-	const abs = strength.map((p) => ({ x: p.x, y: p.y * 0.75 + 1 }));
+	const at1v = power.map((p) => ({ x: p.x, y: p.y }));
+	const at09v = power.map((p) => ({ x: p.x, y: p.y * 0.8 + 5 }));
+	const at08v = power.map((p) => ({ x: p.x, y: p.y * 0.64 + 5 }));
 
 	// Playground controls (phase 6)
-	let material = $state('pla');
-	let picked = $state<string[]>(['speed', 'infill']);
+	let corner = $state('typical');
+	let picked = $state<string[]>(['clock', 'activity']);
 	let pickedNone = $state<string[]>([]);
 	let seedOk = $state('42');
 	let seedBad = $state('4.2');
@@ -256,7 +258,7 @@
 			<GlassCard title="Coloured icon, compact" icon={Database} iconTone="green" compact>
 				<p>A smaller card for rows of three. Icons come in navy, sky, green, orange and purple.</p>
 			</GlassCard>
-			<GlassCard title="In 3D printing" icon={Printer} tone="accent">
+			<GlassCard title="In engineering" icon={Cpu} tone="accent">
 				<p>A card with the accent edge.</p>
 				{#snippet footer()}
 					<Button size="small" variant="secondary">An action</Button>
@@ -268,7 +270,7 @@
 	<Section id="extra-info" title="Tooltips and pop-ups">
 		<p>
 			A <GlossaryTerm term="feature">
-				One input column that the model learns from, such as nozzle temperature.
+				One input column that the model learns from, such as clock frequency.
 			</GlossaryTerm> is shown with a dotted line. Hover, focus or tap it to read the meaning.
 		</p>
 		<p>
@@ -277,8 +279,8 @@
 		</p>
 		<p>
 			Small "i" buttons add a short note
-			<Toggletip label="More about layer height">
-				Layer height is how thick each printed layer is, usually between 0.1 and 0.3 mm.
+			<Toggletip label="More about switching activity">
+				Switching activity is the share of clock cycles in which a signal changes, often 10 to 50 %.
 			</Toggletip>
 			next to a word.
 		</p>
@@ -286,8 +288,8 @@
 			<Modal title="How a model learns">
 				{#snippet trigger()}Read more in a pop-up{/snippet}
 				<p>
-					The model looks at many past prints. For each one it knows the settings and the result. It
-					finds the pattern that links them.
+					The model looks at many past chip tests. For each one it knows the settings and the
+					result. It finds the pattern that links them.
 				</p>
 				<p>Press Escape, click outside, or use the close button to go back.</p>
 			</Modal>
@@ -342,7 +344,7 @@
 		<Callout>A note gives extra detail that is useful but not required.</Callout>
 		<Callout kind="tip">A tip suggests a better way to do something.</Callout>
 		<Callout kind="warning">A warning points out a common mistake.</Callout>
-		<Callout kind="printing">This box links an idea to 3D printing.</Callout>
+		<Callout kind="engineering">This box links an idea to electronics and hardware.</Callout>
 		<ExamplePair leftTitle="Traditional program" rightTitle="Machine learning">
 			{#snippet left()}
 				<p>You write the rules. The computer applies them to data.</p>
@@ -357,40 +359,41 @@
 		<div class="controls glass">
 			<Toggle label="Show the trend line" bind:checked={notify} />
 			<Slider
-				label="Nozzle temperature"
-				min={180}
-				max={240}
-				bind:value={temperature}
-				format={(v) => `${v} °C`}
-				description="PLA usually prints between 190 and 220 °C."
+				label="Supply voltage"
+				min={0.8}
+				max={1.2}
+				step={0.01}
+				bind:value={voltage}
+				format={(v: number) => `${v.toFixed(2)} V`}
+				description="Core supplies of modern chips are often between 0.8 and 1.2 V."
 			/>
 			<Slider
-				label="Print speed"
-				min={20}
-				max={120}
-				step={5}
-				bind:value={speed}
-				format={(v) => `${v} mm/s`}
+				label="Clock frequency"
+				min={200}
+				max={900}
+				step={50}
+				bind:value={clock}
+				format={(v) => `${v} MHz`}
 			/>
 		</div>
 		<h3>Choices, number fields and the train bar</h3>
 		<div class="controls glass">
 			<ChoiceGroup
-				legend="Material"
+				legend="Process corner"
 				options={[
-					{ value: 'pla', label: 'PLA' },
-					{ value: 'petg', label: 'PETG' },
-					{ value: 'abs', label: 'ABS', disabled: true }
+					{ value: 'typical', label: 'Typical' },
+					{ value: 'fast', label: 'Fast' },
+					{ value: 'slow', label: 'Slow', disabled: true }
 				]}
-				bind:value={material}
+				bind:value={corner}
 			/>
 			<ChoiceGroup
 				legend="Features"
 				hint="Pick any number."
 				options={[
-					{ value: 'speed', label: 'Print speed' },
-					{ value: 'infill', label: 'Infill' },
-					{ value: 'layer', label: 'Layer height' }
+					{ value: 'clock', label: 'Clock frequency' },
+					{ value: 'activity', label: 'Switching activity' },
+					{ value: 'volts', label: 'Supply voltage' }
 				]}
 				bind:value={picked}
 				multiple
@@ -398,8 +401,8 @@
 			<ChoiceGroup
 				legend="Features (error state)"
 				options={[
-					{ value: 'speed', label: 'Print speed' },
-					{ value: 'infill', label: 'Infill' }
+					{ value: 'clock', label: 'Clock frequency' },
+					{ value: 'activity', label: 'Switching activity' }
 				]}
 				bind:value={pickedNone}
 				multiple
@@ -420,7 +423,7 @@
 		<Tabs label="Types of learning" {tabs}>
 			{#snippet panel(tab: { id: string; label: string })}
 				{#if tab.id === 'regression'}
-					<p>Regression predicts a number, such as the tensile strength of a part.</p>
+					<p>Regression predicts a number, such as the power a chip uses.</p>
 				{:else if tab.id === 'classification'}
 					<p>Classification predicts a group, such as pass or fail.</p>
 				{:else}
@@ -433,16 +436,16 @@
 	<Section id="quiz" title="Quiz">
 		<Quiz
 			id="styleguide-demo"
-			question="A model predicts the tensile strength of a part in MPa. What kind of task is this?"
+			question="A model predicts the power a chip uses, in mW. What kind of task is this?"
 			options={[
 				{
 					text: 'Regression',
 					correct: true,
-					explain: 'Strength is a number, so this is regression.'
+					explain: 'Power is a number, so this is regression.'
 				},
 				{
 					text: 'Classification',
-					explain: 'Classification predicts a group. Strength is a number.'
+					explain: 'Classification predicts a group. Power is a number.'
 				},
 				{ text: 'Clustering', explain: 'Clustering has no target to predict. Here we have one.' }
 			]}
@@ -457,60 +460,60 @@
 
 	<Section id="tables" title="Tables">
 		<DataTable
-			caption="Four sample prints (one has a missing value)"
+			caption="Four sample chips (one has a missing value)"
 			columns={[
-				{ key: 'id', label: 'Print' },
-				{ key: 'nozzle', label: 'Nozzle (°C)', numeric: true },
-				{ key: 'speed', label: 'Speed (mm/s)', numeric: true },
-				{ key: 'layer', label: 'Layer (mm)', numeric: true },
+				{ key: 'id', label: 'Chip' },
+				{ key: 'volts', label: 'Voltage (V)', numeric: true },
+				{ key: 'clock', label: 'Clock (MHz)', numeric: true },
+				{ key: 'temp', label: 'Temp. (°C)', numeric: true },
 				{ key: 'result', label: 'Result' }
 			]}
 			{rows}
-			highlight={(row: PrintRow) => row.layer === null}
+			highlight={(row: ChipRow) => row.temp === null}
 		/>
 	</Section>
 
 	<Section id="charts" title="Charts">
 		<XYChart
-			title="Infill and tensile strength"
-			summary="Strength rises with infill for all three materials. PLA is the strongest."
-			xLabel="Infill (%)"
-			yLabel="Strength (MPa)"
+			title="Switching activity and power at three voltages"
+			summary="Power rises with activity at every voltage. 1.0 V uses the most power."
+			xLabel="Switching activity (%)"
+			yLabel="Power (mW)"
 			series={[
-				{ name: 'PLA', points: pla },
-				{ name: 'PETG', points: petg },
-				{ name: 'ABS', points: abs }
+				{ name: '1.0 V', points: at1v },
+				{ name: '0.9 V', points: at09v },
+				{ name: '0.8 V', points: at08v }
 			]}
-			lines={[{ name: 'Trend (PLA)', from: [10, 21.5], to: [60, 44] }]}
+			lines={[{ name: 'Trend (1.0 V)', from: [10, 120], to: [60, 575] }]}
 		/>
 		<XYChart
-			title="Nozzle temperature over one print"
-			summary="The temperature settles near 210 °C after about two minutes."
+			title="Chip temperature after power-on"
+			summary="The temperature settles near 65 °C after about two minutes."
 			xLabel="Time (min)"
 			yLabel="Temperature (°C)"
 			kind="line"
-			yDomain={[190, 220]}
+			yDomain={[40, 70]}
 			series={[
 				{
-					name: 'Nozzle',
+					name: 'Die',
 					points: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => ({
 						x: t,
-						y: 210 - 18 * Math.exp(-t) + (t % 2 ? 0.6 : -0.4)
+						y: 65 - 18 * Math.exp(-t) + (t % 2 ? 0.6 : -0.4)
 					}))
 				}
 			]}
 		/>
 		<BarChart
-			title="Failed prints by cause"
-			summary="Warping causes the most failures in this simulated data."
-			valueLabel="Failed prints"
+			title="Failed chips by cause"
+			summary="Timing failures cause the most rejects in this simulated data."
+			valueLabel="Failed chips"
 			decimals={0}
-			highlight={['Warping']}
+			highlight={['Timing']}
 			bars={[
-				{ label: 'Warping', value: 18 },
-				{ label: 'Stringing', value: 11 },
-				{ label: 'Layer shift', value: 7 },
-				{ label: 'Nozzle clog', value: 4 }
+				{ label: 'Timing', value: 18 },
+				{ label: 'Leakage', value: 11 },
+				{ label: 'Stuck-at fault', value: 7 },
+				{ label: 'Open contact', value: 4 }
 			]}
 		/>
 		<ConfusionMatrix
@@ -523,9 +526,9 @@
 		<dl class="tiles">
 			<MetricTile
 				name="MAE"
-				value="2.1"
-				unit="MPa"
-				meaning="On average the prediction misses by 2.1 MPa."
+				value="30"
+				unit="mW"
+				meaning="On average the prediction misses by 30 mW."
 			>
 				{#snippet more()}
 					<p>The average size of a miss, in the same unit as the label.</p>
@@ -538,20 +541,20 @@
 		<XYChart
 			title="Two regions (illustrative)"
 			summary="The left half is shaded blue and the right half orange, under the points."
-			xLabel="Speed (mm/s)"
-			yLabel="Nozzle temp. (°C)"
+			xLabel="Clock (MHz)"
+			yLabel="Temperature (°C)"
 			series={[
 				{
-					name: 'Prints',
+					name: 'Chips',
 					points: [
-						{ x: 40, y: 200 },
-						{ x: 60, y: 215 },
-						{ x: 95, y: 230 }
+						{ x: 300, y: 40 },
+						{ x: 500, y: 60 },
+						{ x: 800, y: 90 }
 					]
 				}
 			]}
-			xDomain={[30, 110]}
-			yDomain={[190, 240]}
+			xDomain={[200, 900]}
+			yDomain={[25, 105]}
 			decimals={0}
 		>
 			{#snippet underlay(s: Scales)}
@@ -560,14 +563,14 @@
 						class="region-pass"
 						x={s.left}
 						y={s.top}
-						width={s.x(80) - s.left}
+						width={s.x(600) - s.left}
 						height={s.bottom - s.top}
 					/>
 					<rect
 						class="region-fail"
-						x={s.x(80)}
+						x={s.x(600)}
 						y={s.top}
-						width={s.right - s.x(80)}
+						width={s.right - s.x(600)}
 						height={s.bottom - s.top}
 					/>
 				</g>
@@ -578,7 +581,7 @@
 	<Section id="illustrations" title="Illustrations">
 		<div class="illustrations">
 			<GlassCard>
-				<PrinterIllustration label="A 3D printer printing a part layer by layer" />
+				<ChipIllustration label="A microchip with a small neural network on its die" />
 			</GlassCard>
 			<GlassCard>
 				<DataToModelIllustration label="Data goes into a model, and a prediction comes out" />
@@ -606,7 +609,7 @@
 		<WorkflowLoop />
 		<h3>Application filter</h3>
 		<ApplicationFilter />
-		<h3>Clean the print log</h3>
+		<h3>Clean the chip test log</h3>
 		<CleanTheLog />
 		<h3>Feature and label picker</h3>
 		<FeatureLabelPicker />
@@ -616,14 +619,18 @@
 		<SplitGrid />
 		<h3>Fit the line</h3>
 		<FitTheLine />
-		<h3>Classify a print</h3>
-		<ClassifyAPrint />
+		<h3>Classify a chip</h3>
+		<ClassifyAChip />
 		<h3>K-means stepper</h3>
 		<KMeansStepper />
 		<h3>Anomaly slider</h3>
 		<AnomalySlider />
 		<h3>Underfitting and overfitting</h3>
 		<FitDegree />
+		<h3>Threshold and cost</h3>
+		<ThresholdCost />
+		<h3>Permutation importance</h3>
+		<FeatureImportance />
 	</Section>
 </Page>
 

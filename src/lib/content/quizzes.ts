@@ -50,7 +50,8 @@ export const whatIsMlQuiz: QuizQuestion[] = [
 	},
 	{
 		id: 'wiml-3',
-		question: 'A model predicts whether a print will pass or fail. Which type of task is this?',
+		question:
+			'A model predicts whether a chip will pass or fail its timing test. Which type of task is this?',
 		section: 'types',
 		options: [
 			{
@@ -65,7 +66,7 @@ export const whatIsMlQuiz: QuizQuestion[] = [
 			{
 				text: 'Clustering',
 				explain:
-					'Clustering has no answers to learn from. Here every past print has a pass or fail label.'
+					'Clustering has no answers to learn from. Here every past chip has a pass or fail label.'
 			},
 			{
 				text: 'Reinforcement learning',
@@ -77,12 +78,12 @@ export const whatIsMlQuiz: QuizQuestion[] = [
 	{
 		id: 'wiml-4',
 		question:
-			'You have print jobs with settings but no results. You want to find groups of similar jobs. What do you use?',
+			'You have logs from IoT devices but no device types. You want to find groups of similar devices. What do you use?',
 		section: 'types',
 		options: [
 			{
 				text: 'Supervised learning',
-				explain: 'Supervised learning needs a label for each example. These jobs have none.'
+				explain: 'Supervised learning needs a label for each example. These devices have none.'
 			},
 			{
 				text: 'Unsupervised learning',
@@ -103,7 +104,7 @@ export const whatIsMlQuiz: QuizQuestion[] = [
 		options: [
 			{
 				text: 'None. Deploy it and see what happens.',
-				explain: 'A weak model gives wrong answers on real prints. Fix it first.'
+				explain: 'A weak model gives wrong answers on real cases. Fix it first.'
 			},
 			{
 				text: 'Collect, clean or choose features again.',
@@ -123,13 +124,13 @@ export const whatIsMlQuiz: QuizQuestion[] = [
 export const dataQuiz: QuizQuestion[] = [
 	{
 		id: 'data-1',
-		question: 'Your print log has the same print recorded twice. What should you do?',
+		question: 'Your chip test log has the same chip recorded twice. What should you do?',
 		section: 'cleaning',
 		options: [
 			{
 				text: 'Remove the repeat.',
 				correct: true,
-				explain: 'A repeated row makes that print count twice, which skews the model.'
+				explain: 'A repeated row makes that chip count twice, which skews the model.'
 			},
 			{
 				text: 'Keep both. More rows always help.',
@@ -143,28 +144,28 @@ export const dataQuiz: QuizQuestion[] = [
 	},
 	{
 		id: 'data-2',
-		question: 'You want to predict the strength of a part. What is the label?',
+		question: 'You want to predict the power a chip uses. What is the label?',
 		section: 'features-labels',
 		options: [
 			{
-				text: 'Strength (MPa)',
+				text: 'Power (mW)',
 				correct: true,
 				explain: 'The label is the answer you want to predict.'
 			},
 			{
-				text: 'Infill (%)',
-				explain: 'Infill is an input that helps predict strength, so it is a feature.'
+				text: 'Clock frequency (MHz)',
+				explain: 'Clock frequency is an input that helps predict power, so it is a feature.'
 			},
 			{
-				text: 'Print ID',
-				explain: 'An ID only names the row. It tells the model nothing about strength.'
+				text: 'Chip ID',
+				explain: 'An ID only names the row. It tells the model nothing about power.'
 			}
 		]
 	},
 	{
 		id: 'data-3',
 		question:
-			'You add "time taken to break the part in the test" as a feature for predicting strength. What is wrong?',
+			'You add "supply current measured in the test" as a feature for predicting power. What is wrong?',
 		section: 'features-labels',
 		options: [
 			{
@@ -174,7 +175,7 @@ export const dataQuiz: QuizQuestion[] = [
 					'A feature known only after the outcome makes the model look great in testing and useless in practice.'
 			},
 			{
-				text: 'Nothing. Any column that relates to strength is a good feature.',
+				text: 'Nothing. Any column that relates to power is a good feature.',
 				explain: 'A good feature must also be known before you predict.'
 			},
 			{
@@ -186,21 +187,21 @@ export const dataQuiz: QuizQuestion[] = [
 	{
 		id: 'data-4',
 		question:
-			'Failed prints are thrown away and never logged. What will a model trained on the log find hard?',
+			'Boards that failed in the field are never logged. What will a model trained on the log find hard?',
 		section: 'bias',
 		options: [
 			{
-				text: 'Learning what causes a print to fail.',
+				text: 'Learning what causes a board to fail.',
 				correct: true,
 				explain:
 					'Like the planes that never came back, the failures are missing from the data, so the model never sees them.'
 			},
 			{
-				text: 'Predicting the strength of good prints.',
-				explain: 'Good prints are in the log, so the model can learn from them.'
+				text: 'Predicting the power of good boards.',
+				explain: 'Good boards are in the log, so the model can learn from them.'
 			},
 			{
-				text: 'Nothing. Failed prints do not matter.',
+				text: 'Nothing. Failed boards do not matter.',
 				explain: 'Failures are often what you most want the model to warn you about.'
 			}
 		]
@@ -230,14 +231,13 @@ export const dataQuiz: QuizQuestion[] = [
 export const modelsQuiz: QuizQuestion[] = [
 	{
 		id: 'models-1',
-		question:
-			'You want to predict the print time of a part in minutes. Which type of task is this?',
+		question: 'You want to predict the charge left in a battery, in %. Which type of task is this?',
 		section: 'regression',
 		options: [
 			{
 				text: 'Regression',
 				correct: true,
-				explain: 'Print time is a number, so this is regression.'
+				explain: 'Charge left is a number, so this is regression.'
 			},
 			{
 				text: 'Classification',
@@ -245,26 +245,26 @@ export const modelsQuiz: QuizQuestion[] = [
 			},
 			{
 				text: 'Clustering',
-				explain: 'Clustering has no answer to predict. Here we have one: the time.'
+				explain: 'Clustering has no answer to predict. Here we have one: the charge.'
 			}
 		]
 	},
 	{
 		id: 'models-2',
-		question: 'A model has an MAE of 3 MPa on the test prints. What does this mean?',
+		question: 'A model has an MAE of 30 mW on the test chips. What does this mean?',
 		section: 'regression',
 		options: [
 			{
-				text: 'On average, its strength predictions miss by 3 MPa.',
+				text: 'On average, its power predictions miss by 30 mW.',
 				correct: true,
 				explain: 'MAE is the average size of a miss, in the unit of the label.'
 			},
 			{
-				text: 'It is right 3 % of the time.',
-				explain: 'MAE is not a percentage. It is in MPa here.'
+				text: 'It is right 30 % of the time.',
+				explain: 'MAE is not a percentage. It is in mW here.'
 			},
 			{
-				text: 'Its biggest miss is 3 MPa.',
+				text: 'Its biggest miss is 30 mW.',
 				explain: 'MAE is an average. Some misses are bigger, some smaller.'
 			}
 		]
@@ -272,7 +272,7 @@ export const modelsQuiz: QuizQuestion[] = [
 	{
 		id: 'models-3',
 		question:
-			'Missing a print that will fail wastes hours. Which number should you watch most closely?',
+			'Shipping a faulty chip to a customer is very costly. Which number should you watch most closely?',
 		section: 'classification',
 		options: [
 			{
@@ -287,14 +287,14 @@ export const modelsQuiz: QuizQuestion[] = [
 			{
 				text: 'Accuracy',
 				explain:
-					'Accuracy can look high even when many failures are missed, because most prints pass.'
+					'Accuracy can look high even when many failures are missed, because most chips pass.'
 			}
 		]
 	},
 	{
 		id: 'models-4',
 		question:
-			'You have print jobs with settings but no labels, and want to find groups. Which algorithm fits?',
+			'You have sensor nodes with measurements but no labels, and want to find groups. Which algorithm fits?',
 		section: 'clustering',
 		options: [
 			{ text: 'K-means', correct: true, explain: 'K-means groups points without any labels.' },
@@ -339,6 +339,113 @@ export const modelsQuiz: QuizQuestion[] = [
 			{
 				text: 'K-nearest neighbours',
 				explain: 'KNN predicts from the most similar known examples.'
+			}
+		]
+	}
+];
+
+export const evaluateQuiz: QuizQuestion[] = [
+	{
+		id: 'eval-1',
+		question:
+			'Only 3 in 100 chips fail. A model says "pass" for every chip. What is its accuracy, and is it useful?',
+		section: 'accuracy-trap',
+		options: [
+			{
+				text: '97 %, and it is useless: it catches none of the failures.',
+				correct: true,
+				explain: 'With rare failures, accuracy looks high even when recall is zero.'
+			},
+			{
+				text: '97 %, so it is ready to use.',
+				explain: 'It never warns about a single faulty chip. Check recall as well.'
+			},
+			{
+				text: '3 %, because it is wrong about every failure.',
+				explain: 'It is right about the 97 chips that pass, so accuracy is 97 %.'
+			}
+		]
+	},
+	{
+		id: 'eval-2',
+		question: 'Which set should you use only once, at the very end?',
+		section: 'validation',
+		options: [
+			{
+				text: 'The test set.',
+				correct: true,
+				explain: 'Using it again and again to pick settings makes its score too hopeful.'
+			},
+			{
+				text: 'The validation set.',
+				explain: 'The validation set is for comparing settings, so you use it many times.'
+			},
+			{
+				text: 'The training set.',
+				explain: 'The model learns from the training set, so it is used every time you train.'
+			}
+		]
+	},
+	{
+		id: 'eval-3',
+		question:
+			'A missed faulty chip costs ₹2,000 and a false alarm costs ₹200. Which way should you move the threshold from 50 %?',
+		section: 'thresholds',
+		options: [
+			{
+				text: 'Lower, so the model catches more failures.',
+				correct: true,
+				explain:
+					'Misses cost ten times more than false alarms, so accept more alarms to miss fewer.'
+			},
+			{
+				text: 'Higher, so the model raises fewer alarms.',
+				explain: 'That lowers the cheap mistake and raises the costly one.'
+			},
+			{
+				text: 'Keep it at 50 %. It is always the right choice.',
+				explain: '50 % is only a habit. Choose the threshold from what each mistake costs.'
+			}
+		]
+	},
+	{
+		id: 'eval-4',
+		question: 'Which of these is a hyperparameter?',
+		section: 'tuning',
+		options: [
+			{
+				text: 'The maximum depth of a decision tree.',
+				correct: true,
+				explain: 'You set it before training. The model does not learn it from the data.'
+			},
+			{
+				text: 'The slope of a fitted line.',
+				explain: 'The model learns the slope from the data, so it is a parameter.'
+			},
+			{
+				text: 'The power of chip C042.',
+				explain: 'That is a value in the data, not a setting of the model.'
+			}
+		]
+	},
+	{
+		id: 'eval-5',
+		question:
+			'Shuffling the clock column barely changes the delay model, but it ruins the power model. What does this tell you?',
+		section: 'explain',
+		options: [
+			{
+				text: 'The power model relies on the clock; the delay model hardly uses it.',
+				correct: true,
+				explain: 'Permutation importance measures how much a model relies on each feature.'
+			},
+			{
+				text: 'The clock column has errors in it.',
+				explain: 'Shuffling tests the model, not the data. The column is fine.'
+			},
+			{
+				text: 'Raising the clock will lower the delay.',
+				explain: 'Importance shows what a model uses, not cause and effect.'
 			}
 		]
 	}

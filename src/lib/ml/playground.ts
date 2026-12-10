@@ -3,7 +3,7 @@
  * and scores each model. The worker (worker.ts) runs this off the main thread; the unit tests run
  * it directly. Only settings and results cross between the page and the worker, never the data.
  */
-import type { CleanPrint, NozzleReading, PrintJob } from '#lib/data/datasets.ts';
+import type { CleanChip, RailReading, SensorNode } from '#lib/data/datasets.ts';
 import { fitIsolationForest } from './anomaly.ts';
 import { kMeans } from './kmeans.ts';
 import { predictKnn } from './knn.ts';
@@ -14,28 +14,28 @@ import { fitScaler, trainTestSplit, transform, type Scaler } from './preprocess.
 import { fitTree, predictTree, predictTreeProba, type TreeNode } from './tree.ts';
 import type { Matrix, Vector } from './types.ts';
 
-export const PRINT_FEATURES = [
-	'layer_height_mm',
-	'nozzle_temp_c',
-	'print_speed_mm_s',
-	'infill_pct'
+export const CHIP_FEATURES = [
+	'supply_voltage_v',
+	'clock_mhz',
+	'temperature_c',
+	'activity_pct'
 ] as const;
-export const JOB_FEATURES = ['layer_height_mm', 'print_speed_mm_s', 'infill_pct'] as const;
-export const TARGETS = ['strength_mpa', 'roughness_um'] as const;
+export const NODE_FEATURES = ['wakeups_per_hour', 'data_kb_per_hour', 'avg_current_ma'] as const;
+export const TARGETS = ['power_mw', 'delay_ns'] as const;
 
-export type PrintFeature = (typeof PRINT_FEATURES)[number];
-export type JobFeature = (typeof JOB_FEATURES)[number];
+export type ChipFeature = (typeof CHIP_FEATURES)[number];
+export type NodeFeature = (typeof NODE_FEATURES)[number];
 export type Target = (typeof TARGETS)[number];
 export type RegressionModel = 'linear' | 'tree' | 'knn';
 export type ClassificationModel = 'logistic' | 'tree' | 'knn';
 export type AnomalyModel = 'isolation' | 'zscore';
-export type ClusterDataset = 'jobs' | 'prints';
+export type ClusterDataset = 'nodes' | 'chips';
 
 export type RegressionRequest = {
 	id: number;
 	kind: 'regression';
 	target: Target;
-	features: PrintFeature[];
+	features: ChipFeature[];
 	model: RegressionModel;
 	testShare: number;
 	seed: number;
@@ -43,7 +43,7 @@ export type RegressionRequest = {
 export type ClassificationRequest = {
 	id: number;
 	kind: 'classification';
-	features: PrintFeature[];
+	features: ChipFeature[];
 	model: ClassificationModel;
 	testShare: number;
 	seed: number;
@@ -89,13 +89,13 @@ export type RegressionResult = {
 export type ClassificationResult = {
 	kind: 'classification';
 	trainSize: number;
-	/** 1 for Fail, 0 for Pass, for each test print. */
+	/** 1 for Fail, 0 for Pass, for each test chip. */
 	truth: Vector;
-	/** The model's chance of failing for each test print. */
+	/** The model's chance of failing for each test chip. */
 	proba: Vector;
 	/** With exactly two features: chance of failing over a grid, row by row from the bottom. */
 	grid: { x: [number, number]; y: [number, number]; size: number; proba: Vector } | null;
-	/** The two chosen features of each training print, for the decision region chart. */
+	/** The two chosen features of each training chip, for the decision region chart. */
 	points: { x: number; y: number; fail: boolean; id: string }[];
 };
 export type ClusteringResult = {
@@ -120,7 +120,7 @@ export type Result =
 export type Response =
 	{ id: number; ok: true; result: Result } | { id: number; ok: false; error: string };
 
-export type PlaygroundData = { prints: CleanPrint[]; jobs: PrintJob[]; nozzle: NozzleReading[] };
+export type PlaygroundData = { chips: CleanChip[]; nodes: SensorNode[]; rail: RailReading[] };
 
 /* ---------- checks: anything from postMessage is treated as untrusted ---------- */
 
@@ -150,7 +150,7 @@ export function parseRequest(data: unknown): Request | null {
 		case 'regression':
 			if (
 				oneOf(data.target, TARGETS) &&
-				isList(data.features, PRINT_FEATURES, 1) &&
+				isList(data.features, CHIP_FEATURES, 1) &&
 				oneOf(data.model, ['linear', 'tree', 'knn'] as const) &&
 				isNum(data.testShare, 0.1, 0.4) &&
 				isInt(seed, 0, MAX_SEED)
@@ -167,7 +167,7 @@ export function parseRequest(data: unknown): Request | null {
 			return null;
 		case 'classification':
 			if (
-				isList(data.features, PRINT_FEATURES, 1) &&
+				isList(data.features, CHIP_FEATURES, 1) &&
 				oneOf(data.model, ['logistic', 'tree', 'knn'] as const) &&
 				isNum(data.testShare, 0.1, 0.4) &&
 				isInt(seed, 0, MAX_SEED)
@@ -182,8 +182,8 @@ export function parseRequest(data: unknown): Request | null {
 				};
 			return null;
 		case 'clustering': {
-			if (!oneOf(data.dataset, ['jobs', 'prints'] as const)) return null;
-			const options = data.dataset === 'jobs' ? JOB_FEATURES : PRINT_FEATURES;
+			if (!oneOf(data.dataset, ['nodes', 'chips'] as const)) return null;
+			const options = data.dataset === 'nodes' ? NODE_FEATURES : CHIP_FEATURES;
 			if (
 				isList(data.features, options, 2) &&
 				data.features.length <= 3 &&
@@ -219,7 +219,7 @@ export function parseRequest(data: unknown): Request | null {
 				oneOf(data.of, ['regression', 'classification'] as const) &&
 				Array.isArray(data.row) &&
 				data.row.length >= 1 &&
-				data.row.length <= PRINT_FEATURES.length &&
+				data.row.length <= CHIP_FEATURES.length &&
 				data.row.every((v) => isNum(v, -1e6, 1e6))
 			)
 				return { id, kind: 'predict', of: data.of, row: data.row };
@@ -306,7 +306,7 @@ export function runRegression(
 	data: PlaygroundData,
 	session: Session
 ): RegressionResult {
-	const { train, test } = trainTestSplit(data.prints, req.testShare, req.seed);
+	const { train, test } = trainTestSplit(data.chips, req.testShare, req.seed);
 	const X = train.map((r) => pick(r, req.features));
 	const y = train.map((r) => r[req.target]);
 	const fitted = fit(req.model, X, y, 'regression', req.seed);
@@ -323,7 +323,7 @@ export function runRegression(
 		trainSize: train.length,
 		actual,
 		predicted,
-		ids: test.map((r) => r.print_id),
+		ids: test.map((r) => r.chip_id),
 		mae: metrics.mae(actual, predicted),
 		rmse: metrics.rmse(actual, predicted),
 		r2: metrics.r2(actual, predicted),
@@ -341,8 +341,8 @@ export function runClassification(
 	data: PlaygroundData,
 	session: Session
 ): ClassificationResult {
-	const { train, test } = trainTestSplit(data.prints, req.testShare, req.seed);
-	const label = (r: CleanPrint) => (r.result === 'Fail' ? 1 : 0);
+	const { train, test } = trainTestSplit(data.chips, req.testShare, req.seed);
+	const label = (r: CleanChip) => (r.result === 'Fail' ? 1 : 0);
 	const X = train.map((r) => pick(r, req.features));
 	const fitted = fit(req.model, X, train.map(label), 'classification', req.seed);
 	session.classification = { fitted, dims: req.features.length };
@@ -356,8 +356,8 @@ export function runClassification(
 	let points: ClassificationResult['points'] = [];
 	if (req.features.length === 2) {
 		const [fx, fy] = req.features;
-		const range = (f: PrintFeature): [number, number] => {
-			const values = data.prints.map((r) => r[f]);
+		const range = (f: ChipFeature): [number, number] => {
+			const values = data.chips.map((r) => r[f]);
 			return [Math.min(...values), Math.max(...values)];
 		};
 		const x = range(fx);
@@ -370,7 +370,7 @@ export function runClassification(
 					y[0] + ((j + 0.5) / GRID_SIZE) * (y[1] - y[0])
 				]);
 		grid = { x, y, size: GRID_SIZE, proba: predictWith(fitted, cells, 'classification') };
-		points = train.map((r) => ({ x: r[fx], y: r[fy], fail: label(r) === 1, id: r.print_id }));
+		points = train.map((r) => ({ x: r[fx], y: r[fy], fail: label(r) === 1, id: r.chip_id }));
 	}
 	return {
 		kind: 'classification',
@@ -383,9 +383,9 @@ export function runClassification(
 }
 
 export function runClustering(req: ClusteringRequest, data: PlaygroundData): ClusteringResult {
-	const rows: Record<string, unknown>[] = req.dataset === 'jobs' ? data.jobs : data.prints;
+	const rows: Record<string, unknown>[] = req.dataset === 'nodes' ? data.nodes : data.chips;
 	const raw = rows.map((r) => req.features.map((f) => Number(r[f])));
-	// Scale first, so a feature with big numbers (speed) does not drown out a small one (layer height).
+	// Scale first, so a feature with big numbers (wake-ups per hour) does not drown out a small one (current in mA).
 	const scaled = transform(raw, fitScaler(raw));
 	const { labels, iterations } = kMeans(scaled, { k: req.k, seed: req.seed });
 	const sizes = new Array<number>(req.k).fill(0);
@@ -415,7 +415,7 @@ function top(scores: Vector, share: number): number[] {
 }
 
 export function runAnomaly(req: AnomalyRequest, data: PlaygroundData): AnomalyResult {
-	const temps = data.nozzle.map((r) => r.nozzle_temp_c);
+	const temps = data.rail.map((r) => r.rail_voltage_v);
 	let scores: Vector;
 	if (req.model === 'zscore') {
 		const m = temps.reduce((s, v) => s + v, 0) / temps.length;
@@ -427,12 +427,12 @@ export function runAnomaly(req: AnomalyRequest, data: PlaygroundData): AnomalyRe
 		scores = fitIsolationForest(X, { trees: 100, sampleSize: 256, seed: req.seed }).scores(X);
 	}
 	const flagged = top(scores, req.contamination);
-	const isFault = (i: number) => data.nozzle[i].fault !== 'none';
+	const isFault = (i: number) => data.rail[i].fault !== 'none';
 	return {
 		kind: 'anomaly',
 		flagged,
 		matched: flagged.filter(isFault).length,
-		faults: data.nozzle.filter((r) => r.fault !== 'none').length
+		faults: data.rail.filter((r) => r.fault !== 'none').length
 	};
 }
 

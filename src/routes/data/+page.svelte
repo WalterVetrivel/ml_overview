@@ -44,28 +44,28 @@
 			icon: Target,
 			text: 'It plausibly affects the label.',
 			house: 'Area affects price.',
-			printing: 'Infill affects strength.'
+			engineering: 'Clock frequency affects power.'
 		},
 		{
 			title: 'Known in advance',
 			icon: CalendarClock,
 			text: 'You have it when you predict, not afterwards.',
 			house: 'The number of bedrooms is known before the sale.',
-			printing: 'The settings are known before the print starts.'
+			engineering: 'The operating settings are known before the chip is tested.'
 		},
 		{
 			title: 'No leaks',
 			icon: KeyRound,
 			text: 'It does not give away the answer.',
 			house: '"Stamp duty paid" is worked out from the price.',
-			printing: '"Load at break" is measured in the same test as strength.'
+			engineering: '"Supply current" is measured in the same test as power.'
 		},
 		{
 			title: 'Not repeated',
 			icon: Copy,
 			text: 'It adds something the other features do not.',
 			house: 'Area in sq ft and in m² say the same thing.',
-			printing: 'Speed in mm/s and in mm/min say the same thing.'
+			engineering: 'Clock in MHz and clock period in ns say the same thing.'
 		}
 	];
 
@@ -74,19 +74,19 @@
 			title: 'Unrepresentative sample',
 			icon: Users,
 			text: 'A face-recognition model trained mostly on one group of people works worse for others.',
-			printing: 'Data from one printer and one material may not hold for another.'
+			engineering: 'Data from one chip design and one process may not hold for another.'
 		},
 		{
 			title: 'Missing cases',
 			icon: TriangleAlert,
 			text: 'A machine-health model trained only on healthy machines never learns what failure looks like.',
-			printing: 'Failed prints that are thrown away and never logged.'
+			engineering: 'Boards that failed in the field are returned but never logged.'
 		},
 		{
 			title: 'Historical bias',
 			icon: History,
 			text: 'A loan model trained on past decisions repeats any unfairness in those decisions.',
-			printing: 'Settings chosen by habit, so other settings are never tried.'
+			engineering: 'Operating points chosen by habit, so other settings are never tested.'
 		}
 	];
 </script>
@@ -127,19 +127,19 @@
 			<li>Remove repeated rows, which make some examples count twice.</li>
 			<li>Use the same units and formats everywhere.</li>
 			<li>
-				Look for <Term id="outlier" text="outliers" /> and values that cannot be true, such as an infill
-				of 170 %.
+				Look for <Term id="outlier" text="outliers" /> and values that cannot be true, such as a switching
+				activity of 150 %.
 			</li>
 		</ul>
-		<p>Try it on a small print log. Each button fixes one kind of problem.</p>
+		<p>Try it on a small chip test log. Each button fixes one kind of problem.</p>
 		<CleanTheLog />
 	</Section>
 
 	<Section id="features-labels" title="Features and labels">
 		<p>
-			A <Term id="feature" /> is an input the model uses, such as the area of a house or the infill of
-			a print. The <Term id="label" /> is the answer we want the model to predict, such as the price or
-			the strength. Each row is one example.
+			A <Term id="feature" /> is an input the model uses, such as the area of a house or the clock frequency
+			of a chip. The <Term id="label" /> is the answer we want the model to predict, such as the price
+			or the power. Each row is one example.
 		</p>
 		<p>
 			The same table can support different tasks, depending on which column is the label. Try it
@@ -157,8 +157,8 @@
 					<dl class="examples">
 						<dt>Example: house prices</dt>
 						<dd>{f.house}</dd>
-						<dt>Example: 3D printing</dt>
-						<dd>{f.printing}</dd>
+						<dt>Example: engineering</dt>
+						<dd>{f.engineering}</dd>
 					</dl>
 				</GlassCard>
 			{/each}
@@ -179,11 +179,11 @@
 			to miss.
 		</p>
 		<SurvivorPlane />
-		<Callout kind="printing">
+		<Callout kind="engineering">
 			<p>
-				The same thing happens when failed prints are thrown away and never logged. A model trained
-				only on prints that finished cannot learn what causes failure. Before you clean a log, ask
-				what it does not record.
+				The same thing happens when only chips that pass are kept in the test log, or when boards
+				that failed in the field are never logged. A model trained only on the survivors cannot
+				learn what causes failure. Before you clean a log, ask what it does not record.
 			</p>
 		</Callout>
 		<h3>Three common kinds of bias</h3>
@@ -197,7 +197,7 @@
 					compact
 				>
 					<p>{b.text}</p>
-					<p><strong>In 3D printing:</strong> {b.printing}</p>
+					<p><strong>In engineering:</strong> {b.engineering}</p>
 				</GlassCard>
 			{/each}
 		</div>
@@ -220,13 +220,13 @@
 			score on examples the model has not seen.
 		</p>
 		<p>
-			Each square below is one print. Use the slider under the squares to change the test share, and
+			Each square below is one chip. Use the slider under the squares to change the test share, and
 			press Shuffle to split again at random.
 		</p>
 		<SplitGrid />
 		<div class="grid-3">
 			<GlassCard title="Shuffle first" level={3} compact>
-				<p>Split at random, so both sets hold a similar mix of prints.</p>
+				<p>Split at random, so both sets hold a similar mix of chips.</p>
 			</GlassCard>
 			<GlassCard title="Why 80 and 20?" level={3} compact>
 				<p>It is a common default. With a very large dataset, a smaller test share is enough.</p>

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { pages } from './pages.ts';
 
 describe('pages', () => {
-	it('lists the seven pages in menu order', () => {
+	it('lists the eight pages in menu order', () => {
 		expect(pages.map((p) => p.title)).toEqual([
 			'Home',
 			'What is ML?',
 			'Data for ML',
 			'Training ML models',
+			'Evaluate and explain',
 			'Playground',
 			'Resources',
 			'About'

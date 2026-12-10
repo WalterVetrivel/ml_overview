@@ -20,23 +20,23 @@ test.describe('Fit the line', () => {
 		await expect(section.getByText('(the best possible is')).toHaveCount(0);
 	});
 
-	test('the prediction follows the infill slider', async ({ page }) => {
+	test('the prediction follows the activity slider', async ({ page }) => {
 		const section = page.locator('#regression');
-		const answer = section.getByText(/Predicted strength at/);
-		await expect(answer).toContainText('60 %');
-		await section.getByRole('slider', { name: /Predict for an infill/ }).focus();
+		const answer = section.getByText(/Predicted power at/);
+		await expect(answer).toContainText('40 %');
+		await section.getByRole('slider', { name: /Predict for an activity/ }).focus();
 		await page.keyboard.press('ArrowRight');
-		await expect(answer).toContainText('65 %');
+		await expect(answer).toContainText('45 %');
 	});
 });
 
-test.describe('Classify a print', () => {
-	test('sliders place a print and the threshold changes the matrix', async ({ page }) => {
+test.describe('Classify a chip', () => {
+	test('sliders place a chip and the threshold changes the matrix', async ({ page }) => {
 		const section = page.locator('#classification');
-		const answer = section.getByText(/A print at/);
+		const answer = section.getByText(/A chip at/);
 		await expect(answer).toContainText('likely to fail');
 
-		await section.getByRole('slider', { name: 'Print speed' }).fill('40');
+		await section.getByRole('slider', { name: 'Clock frequency' }).fill('300');
 		await expect(answer).toContainText('likely to pass');
 
 		const recall = section.locator('.tile', { hasText: 'Recall' }).first();
@@ -45,15 +45,15 @@ test.describe('Classify a print', () => {
 		await expect(recall).not.toHaveText(before ?? '');
 	});
 
-	test('tapping the chart places a print', async ({ page }) => {
+	test('tapping the chart places a chip', async ({ page }) => {
 		const section = page.locator('#classification');
 		const svg = section.locator('figure svg[role="img"]').first();
 		await svg.scrollIntoViewIfNeeded();
 		const box = await svg.boundingBox();
 		if (!box) throw new Error('chart not visible');
-		// Bottom left of the plot: slow and cool.
-		await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.75);
-		await expect(section.getByText(/A print at/)).toContainText('likely to pass');
+		// Top left of the plot: a slow clock at a high voltage.
+		await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.3);
+		await expect(section.getByText(/A chip at/)).toContainText('likely to pass');
 	});
 });
 
@@ -67,7 +67,7 @@ test.describe('K-means stepper', () => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await section.getByRole('button', { name: 'Run to the end' }).click();
 		await expect(status).toContainText('Settled');
-		await expect(status).toContainText('Fine detail');
+		await expect(status).toContainText('Environment sensors');
 
 		await section.getByRole('slider', { name: /Number of groups/ }).fill('4');
 		await expect(status).toContainText('4 centres placed');
@@ -82,7 +82,7 @@ test.describe('Anomaly slider', () => {
 		const before = await count();
 		await section.getByRole('slider', { name: 'Sensitivity' }).fill('6');
 		await expect.poll(count).toBeGreaterThan(before);
-		await expect(text).toContainText('thermal runaway');
+		await expect(text).toContainText('regulator drifting');
 	});
 });
 

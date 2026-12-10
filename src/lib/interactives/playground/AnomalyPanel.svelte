@@ -5,13 +5,13 @@
 	import MetricTile from '#lib/components/ui/MetricTile.svelte';
 	import Slider from '#lib/components/ui/Slider.svelte';
 	import type { ModelWorker } from '#lib/client/ml-worker.ts';
-	import { nozzleLog } from '#lib/data/datasets.ts';
+	import { railLog } from '#lib/data/datasets.ts';
 	import type { AnomalyModel, AnomalyResult } from '#lib/ml/playground.ts';
 	import ReadMore from '#lib/components/ui/ReadMore.svelte';
 	import { readSeed, SEED } from './fields.ts';
 	import TrainBar from './TrainBar.svelte';
 
-	/** Anomaly detection on the nozzle temperature log. */
+	/** Anomaly detection on the supply voltage log. */
 	let { worker }: { worker: ModelWorker | null } = $props();
 
 	const modelOptions: { value: AnomalyModel; label: string }[] = [
@@ -70,8 +70,8 @@
 	});
 
 	const line = {
-		name: 'Nozzle temperature',
-		points: nozzleLog.map((r) => ({ x: r.time_min, y: r.nozzle_temp_c })),
+		name: 'Rail voltage',
+		points: railLog.map((r) => ({ x: r.time_min, y: r.rail_voltage_v })),
 		slot: 0,
 		draw: 'line' as const
 	};
@@ -82,9 +82,9 @@
 					{
 						name: 'Flagged as unusual',
 						points: result.flagged.map((i) => ({
-							x: nozzleLog[i].time_min,
-							y: nozzleLog[i].nozzle_temp_c,
-							label: `Minute ${nozzleLog[i].time_min.toFixed(1)}: ${nozzleLog[i].fault === 'none' ? 'no fault' : nozzleLog[i].fault.replaceAll('_', ' ')}`
+							x: railLog[i].time_min,
+							y: railLog[i].rail_voltage_v,
+							label: `Minute ${railLog[i].time_min.toFixed(1)}: ${railLog[i].fault === 'none' ? 'no fault' : railLog[i].fault.replaceAll('_', ' ')}`
 						})),
 						slot: 3,
 						draw: 'points' as const
@@ -99,8 +99,8 @@
 	<section class="card glass settings" aria-labelledby="ano-settings">
 		<h3 id="ano-settings">Settings</h3>
 		<p class="hint">
-			Data: {nozzleLog.length.toLocaleString('en')} nozzle temperature readings from one long print, taken
-			every 5 seconds. The fault column is hidden from the model and used only to check it.
+			Data: {railLog.length.toLocaleString('en')} voltage readings from the 3.3 V supply rail of one embedded
+			board, taken every 5 seconds. The fault column is hidden from the model and used only to check it.
 		</p>
 		<ChoiceGroup
 			legend="Model"
@@ -133,13 +133,14 @@
 			{/if}
 		</p>
 		<XYChart
-			title="Nozzle temperature during a three-hour print"
-			summary="The temperature stays near 210 °C, with a few odd readings and a steady climb near the end. Diamonds mark the readings the model flags."
+			title="Supply rail voltage on an embedded board over three hours"
+			summary="The voltage stays near 3.3 V, with a few odd readings, a short dip and a steady climb near the end. Diamonds mark the readings the model flags."
 			xLabel="Time (minutes)"
-			yLabel="Nozzle temperature (°C)"
+			yLabel="Rail voltage (V)"
 			{series}
 			kind="line"
-			yDomain={[175, 255]}
+			yDomain={[2.95, 3.75]}
+			decimals={3}
 		/>
 		{#if result}
 			{@const right = result.flagged.length ? result.matched / result.flagged.length : 0}

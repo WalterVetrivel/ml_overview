@@ -1,14 +1,16 @@
 /** Lab notebooks, further reading and profile links for the Resources and About pages. */
 
-/** One shared Google Drive folder holds the notebooks, lab manual, extra material and slides. */
-export const DRIVE_FOLDER =
-	'https://drive.google.com/drive/folders/1jOPXtbxosWgICAUp3Iz-OSobGXTb5DKV?usp=drive_link';
 export const LINKEDIN = 'https://www.linkedin.com/in/walter-vetrivel-selvakumar/';
 export const GITHUB = 'https://github.com/WalterVetrivel';
 /** College website, and the department's LinkedIn page. */
 export const COLLEGE = 'https://kiot.ac.in/';
 export const DEPARTMENT = 'https://www.linkedin.com/showcase/cse-kiot/posts/';
-export const REPOSITORY = 'https://github.com/WalterVetrivel/ml_for_3d_printing';
+export const REPOSITORY = 'https://github.com/WalterVetrivel/ml_overview';
+/** The lab notebooks and their data live in the repository's labs/ folder. */
+export const LABS_FOLDER = `${REPOSITORY}/tree/main/labs`;
+/** Opens a notebook from the repository straight in Google Colab. */
+const colab = (file: string) =>
+	`https://colab.research.google.com/github/WalterVetrivel/ml_overview/blob/main/labs/student/${file}`;
 
 export type Lab = {
 	id: string;
@@ -24,36 +26,29 @@ export const labs: Lab[] = [
 		id: 'lab-1',
 		name: 'Lab 1',
 		title: 'Prepare the data',
-		summary: 'Load a print log, remove empty and repeated rows, and keep the useful columns.',
-		href: 'https://drive.google.com/file/d/1HXS7aX6iUCDaZtuC8sd_Az837M5N3Pu5/view?usp=drive_link'
+		summary: 'Load a chip test log, remove empty and repeated rows, and keep the useful columns.',
+		href: colab('Lab1_Prepare_the_Data.ipynb')
 	},
 	{
 		id: 'lab-2',
 		name: 'Lab 2',
 		title: 'Regression and classification',
-		summary: 'Predict the strength of a print, and whether it will pass or fail.',
-		href: 'https://drive.google.com/file/d/1rc3GlWxxRwjUbk8Os56CkHKZB0gX4H_S/view?usp=drive_link'
+		summary: 'Predict the power a chip uses, and whether it will pass or fail its timing test.',
+		href: colab('Lab2_Regression_and_Classification.ipynb')
 	},
 	{
 		id: 'lab-3',
 		name: 'Lab 3',
 		title: 'Clustering and anomaly detection',
-		summary: 'Put print jobs into groups and find unusual nozzle temperatures.',
-		href: 'https://drive.google.com/file/d/15KwFtd0mR-uQlZZlNYlB1-lKZlN3r8nD/view?usp=drive_link'
+		summary: 'Put wireless sensor nodes into groups and find unusual supply voltage readings.',
+		href: colab('Lab3_Clustering_and_Anomaly_Detection.ipynb')
 	},
 	{
 		id: 'lab-4',
 		name: 'Lab 4',
 		title: 'How good is the model?',
 		summary: 'Measure the models with simple metrics, then make each one better.',
-		href: 'https://drive.google.com/file/d/1776mSPimowUDLzc1SXJZSFDJQLI4Xvby/view?usp=drive_link'
-	},
-	{
-		id: 'extra',
-		name: 'Extra material',
-		title: 'For self-study',
-		summary: 'A document and extended notebooks on more advanced topics, shared after the session.',
-		href: 'https://drive.google.com/drive/folders/18rEkOJMSbJZ4NAOwQWbbXuv1KDx0EGNF?usp=drive_link'
+		href: colab('Lab4_Model_Metrics.ipynb')
 	}
 ];
 
@@ -61,42 +56,27 @@ export type Reading = { title: string; source: string; url: string; note: string
 
 export const papers: Reading[] = [
 	{
-		title:
-			'Generalisable 3D printing error detection and correction via multi-head neural networks',
-		source: 'Brion and Pattinson (2022), Nature Communications 13, 4654',
-		url: 'https://doi.org/10.1038/s41467-022-31985-y',
-		note: 'A camera and a neural network spot print errors and correct the settings during the print. Open access.'
+		title: 'Machine learning for electronic design automation: a survey',
+		source:
+			'Huang et al. (2021), ACM Transactions on Design Automation of Electronic Systems 26(5)',
+		url: 'https://arxiv.org/abs/2102.03357',
+		note: 'How ML predicts timing, power, congestion and test results across the chip design flow. Free preprint.'
 	},
 	{
-		title:
-			'Accurate estimation of tensile strength of 3D printed parts using machine learning algorithms',
-		source: 'Jayasudha et al. (2022), Processes 10(6), 1158',
-		url: 'https://doi.org/10.3390/pr10061158',
-		note: 'Print settings in, strength out: the same idea as Lab 2. Open access.'
+		title: 'A graph placement methodology for fast chip design',
+		source: 'Mirhoseini et al. (2021), Nature 594, 207-212',
+		url: 'https://doi.org/10.1038/s41586-021-03544-w',
+		note: 'Reinforcement learning places the large blocks of a chip floorplan. Its results are still debated, which makes it a useful case to discuss.'
 	},
 	{
-		title:
-			'A deep learning framework for layer-wise porosity prediction in metal powder bed fusion using thermal signatures',
-		source: 'Mao et al. (2023), Journal of Intelligent Manufacturing 34',
-		url: 'https://doi.org/10.1007/s10845-022-02039-3',
-		note: 'Heat images of each layer predict tiny holes in metal parts. Open access.'
-	},
-	{
-		title:
-			'Image-based failure detection for material extrusion process using a convolutional neural network',
-		source: 'Kim et al. (2020), International Journal of Advanced Manufacturing Technology 111',
-		url: 'https://doi.org/10.1007/s00170-020-06201-0',
-		note: 'An image classifier finds failed FDM prints from camera pictures.'
+		title: 'Applications of machine learning to machine fault diagnosis: a review and roadmap',
+		source: 'Lei et al. (2020), Mechanical Systems and Signal Processing 138, 106587',
+		url: 'https://doi.org/10.1016/j.ymssp.2019.106587',
+		note: 'From hand-made features to deep learning for spotting faults in motors and bearings.'
 	}
 ];
 
 export const learning: Reading[] = [
-	{
-		title: 'Obico',
-		source: 'obico.io',
-		url: 'https://www.obico.io/',
-		note: 'An open-source tool that watches a printer webcam and can pause a failing print.'
-	},
 	{
 		title: 'Kaggle Learn',
 		source: 'kaggle.com',
@@ -114,5 +94,11 @@ export const learning: Reading[] = [
 		source: 'scikit-learn.org',
 		url: 'https://scikit-learn.org/stable/user_guide.html',
 		note: 'The documentation for the Python library the labs use.'
+	},
+	{
+		title: 'Interpretable Machine Learning',
+		source: 'Christoph Molnar, christophm.github.io',
+		url: 'https://christophm.github.io/interpretable-ml-book/',
+		note: 'A free book on explaining what a model has learned: feature importance, partial dependence and SHAP.'
 	}
 ];

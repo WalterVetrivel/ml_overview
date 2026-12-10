@@ -3,7 +3,7 @@
 	import type { Scales } from '#lib/components/charts/types.ts';
 	import ConfusionMatrix from '#lib/components/charts/ConfusionMatrix.svelte';
 	import Slider from '#lib/components/ui/Slider.svelte';
-	import { cleanPrints } from '#lib/data/datasets.ts';
+	import { cleanChips } from '#lib/data/datasets.ts';
 	import {
 		fitLogistic,
 		fitScaler,
@@ -14,13 +14,13 @@
 	} from '#lib/ml/index.ts';
 
 	/**
-	 * Predicting print failure (deck slide 29). A logistic regression learns pass or fail from print
-	 * speed and nozzle temperature. Place a new print by tapping the chart or with two sliders.
-	 * The threshold slider moves the boundary and updates the confusion matrix on the test prints.
+	 * Predicting chip test failure. A logistic regression learns pass or fail from clock frequency
+	 * and supply voltage. Place a new chip by tapping the chart or with two sliders.
+	 * The threshold slider moves the boundary and updates the confusion matrix on the test chips.
 	 */
-	const rows = cleanPrints();
+	const rows = cleanChips();
 	const { train, test } = trainTestSplit(rows, 0.2, 42);
-	const features = (r: (typeof rows)[number]) => [r.print_speed_mm_s, r.nozzle_temp_c];
+	const features = (r: (typeof rows)[number]) => [r.clock_mhz, r.supply_voltage_v];
 	const label = (r: (typeof rows)[number]) => (r.result === 'Fail' ? 1 : 0);
 	const scaler = fitScaler(train.map(features));
 	const model = fitLogistic(transform(train.map(features), scaler), train.map(label));
@@ -28,9 +28,9 @@
 	const testTruth = test.map(label);
 
 	const toPoint = (r: (typeof rows)[number]) => ({
-		x: r.print_speed_mm_s,
-		y: r.nozzle_temp_c,
-		label: `${r.print_id}: ${r.result}`
+		x: r.clock_mhz,
+		y: r.supply_voltage_v,
+		label: `${r.chip_id}: ${r.result}`
 	});
 	const series = [
 		{ name: 'Pass', points: train.filter((r) => r.result === 'Pass').map(toPoint), slot: 0 },
@@ -38,19 +38,19 @@
 	];
 
 	const id = $props.id();
-	const xDomain: [number, number] = [20, 120];
-	const yDomain: [number, number] = [185, 245];
-	let speed = $state(95);
-	let temp = $state(228);
+	const xDomain: [number, number] = [150, 950];
+	const yDomain: [number, number] = [0.78, 1.22];
+	let clock = $state(800);
+	let volts = $state(0.85);
 	let threshold = $state(0.5);
 
 	const failChance = (s: number, t: number) => predictProba(model, transform([[s, t]], scaler))[0];
-	let chance = $derived(failChance(speed, temp));
+	let chance = $derived(failChance(clock, volts));
 	let verdict = $derived(chance >= threshold ? 'likely to fail' : 'likely to pass');
 	let counts = $derived(metrics.confusion(testTruth, testProba, threshold));
 
-	/** Temperature on the boundary at a given speed: where the chance of failing equals the threshold. */
-	function boundaryTemp(s: number): number {
+	/** Voltage on the boundary at a given clock: where the chance of failing equals the threshold. */
+	function boundaryVolts(s: number): number {
 		const logit = Math.log(threshold / (1 - threshold));
 		const zs = (s - scaler.mean[0]) / scaler.sd[0];
 		const zt = (logit - model.bias - model.weights[0] * zs) / model.weights[1];
@@ -58,8 +58,8 @@
 	}
 
 	function pick(x: number, y: number) {
-		speed = Math.round(Math.min(110, Math.max(30, x)));
-		temp = Math.round(Math.min(240, Math.max(190, y)));
+		clock = Math.round(Math.min(900, Math.max(200, x)) / 10) * 10;
+		volts = Math.round(Math.min(1.2, Math.max(0.8, y)) * 100) / 100;
 	}
 
 	const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -68,43 +68,46 @@
 <div class="classify chart-host">
 	<div class="chart-layout">
 		<div class="panel glass sticky-controls">
-			<p class="hint">Tap the chart to place a new print, or use the sliders.</p>
+			<p class="hint">Tap the chart to place a new chip, or use the sliders.</p>
 			<div class="sliders">
 				<Slider
-					label="Print speed"
-					bind:value={speed}
-					min={30}
-					max={110}
-					format={(v) => `${v} mm/s`}
+					label="Clock frequency"
+					bind:value={clock}
+					min={200}
+					max={900}
+					step={10}
+					format={(v) => `${v} MHz`}
 				/>
 				<Slider
-					label="Nozzle temperature"
-					bind:value={temp}
-					min={190}
-					max={240}
-					format={(v) => `${v} °C`}
+					label="Supply voltage"
+					bind:value={volts}
+					min={0.8}
+					max={1.2}
+					step={0.01}
+					format={(v: number) => `${v.toFixed(2)} V`}
 				/>
 			</div>
 			<p class="answer" aria-live="polite">
-				A print at {speed} mm/s and {temp} °C is <strong>{verdict}</strong>. Chance of failing:
+				A chip at {clock} MHz and {volts.toFixed(2)} V is <strong>{verdict}</strong>. Chance of
+				failing:
 				{pct(chance)}.
 			</p>
 		</div>
 		<div class="chart-side">
 			<XYChart
-				title="Print speed and nozzle temperature of {train.length} training prints"
-				summary="Fast, hot prints tend to fail. The dashed line is the boundary the model learned; prints above it are predicted to fail."
-				xLabel="Print speed (mm/s)"
-				yLabel="Nozzle temperature (°C)"
+				title="Clock frequency and supply voltage of {train.length} training chips"
+				summary="Fast clocks at low voltage tend to fail timing. The dashed line is the boundary the model learned; chips below it are predicted to fail."
+				xLabel="Clock frequency (MHz)"
+				yLabel="Supply voltage (V)"
 				{series}
 				{xDomain}
 				{yDomain}
-				decimals={0}
+				decimals={2}
 				onpick={pick}
 			>
 				{#snippet overlay(s: Scales)}
-					{@const y0 = boundaryTemp(xDomain[0])}
-					{@const y1 = boundaryTemp(xDomain[1])}
+					{@const y0 = boundaryVolts(xDomain[0])}
+					{@const y1 = boundaryVolts(xDomain[1])}
 					<g aria-hidden="true">
 						<clipPath id="{id}-clip">
 							<rect x={s.left} y={s.top} width={s.right - s.left} height={s.bottom - s.top} />
@@ -117,9 +120,9 @@
 							x2={s.x(xDomain[1])}
 							y2={s.y(y1)}
 						/>
-						<g class="new-print" class:fail={chance >= threshold}>
-							<circle cx={s.x(speed)} cy={s.y(temp)} r="11" />
-							<text x={s.x(speed)} y={s.y(temp)} text-anchor="middle" dominant-baseline="central">
+						<g class="new-chip" class:fail={chance >= threshold}>
+							<circle cx={s.x(clock)} cy={s.y(volts)} r="11" />
+							<text x={s.x(clock)} y={s.y(volts)} text-anchor="middle" dominant-baseline="central">
 								?
 							</text>
 						</g>
@@ -135,10 +138,10 @@
 					max={0.9}
 					step={0.05}
 					format={pct}
-					description="A print counts as a predicted failure when its chance of failing is at least this. A lower threshold catches more failures but raises more false alarms."
+					description="A chip counts as a predicted failure when its chance of failing is at least this. A lower threshold catches more failures but raises more false alarms."
 				/>
 				<ConfusionMatrix
-					caption="Results on {test.length} test prints the model did not see"
+					caption="Results on {test.length} test chips the model did not see"
 					{counts}
 					positive="Fail"
 					negative="Pass"
@@ -176,16 +179,16 @@
 		stroke-width: 2;
 		stroke-dasharray: 7 5;
 	}
-	.new-print circle {
+	.new-chip circle {
 		fill: var(--surface);
 		stroke: var(--data-1);
 		stroke-width: 3;
 	}
-	.new-print.fail circle {
+	.new-chip.fail circle {
 		stroke: var(--data-2);
 		stroke-dasharray: 4 2;
 	}
-	.new-print text {
+	.new-chip text {
 		fill: var(--ink-strong);
 		font-size: 14px;
 		font-weight: 800;

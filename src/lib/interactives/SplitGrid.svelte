@@ -3,7 +3,7 @@
 	import Slider from '#lib/components/ui/Slider.svelte';
 
 	/**
-	 * Train/test split (deck slide 13). 100 squares, one per print. The slider sets the test share;
+	 * Train/test split. 100 squares, one per chip. The slider sets the test share;
 	 * Shuffle deals the squares again at random. Test squares have a dot pattern as well as a colour.
 	 */
 	const total = 100;
@@ -34,7 +34,7 @@
 	<div
 		class="grid"
 		role="img"
-		aria-label="{total} prints: {total -
+		aria-label="{total} chips: {total -
 			testCount} in the training set and {testCount} in the test set, picked at random."
 	>
 		{#each rank as place, i (i)}
@@ -44,9 +44,9 @@
 
 	<div class="legend">
 		<p>
-			<span class="swatch train" aria-hidden="true"></span> Training set: {total - testCount} prints
+			<span class="swatch train" aria-hidden="true"></span> Training set: {total - testCount} chips
 		</p>
-		<p><span class="swatch test" aria-hidden="true"></span> Test set: {testCount} prints</p>
+		<p><span class="swatch test" aria-hidden="true"></span> Test set: {testCount} chips</p>
 	</div>
 	<div class="controls">
 		<Slider
@@ -62,7 +62,7 @@
 		</button>
 	</div>
 	<p class="visually-hidden" role="status">
-		{deals > 0 ? `Shuffled. ` : ''}{total - testCount} training and {testCount} test prints.
+		{deals > 0 ? `Shuffled. ` : ''}{total - testCount} training and {testCount} test chips.
 	</p>
 </div>
 

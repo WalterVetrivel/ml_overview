@@ -12,3 +12,4 @@ bun.lockb
 /data/
 /src/lib/data/generated/
 /src/lib/ml/reference.json
+labs/

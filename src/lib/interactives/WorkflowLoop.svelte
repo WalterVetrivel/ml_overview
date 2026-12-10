@@ -62,8 +62,8 @@
 			<dd>{step.house}</dd>
 		</div>
 		<div>
-			<dt>Example: 3D printing</dt>
-			<dd>{step.printing}</dd>
+			<dt>Example: engineering</dt>
+			<dd>{step.engineering}</dd>
 		</div>
 	</dl>
 	{#if step.id === 'evaluate'}

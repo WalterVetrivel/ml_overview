@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import reference from './reference.json' with { type: 'json' };
-import { cleanPrints, printJobs, nozzleLog } from '#lib/data/datasets.ts';
+import { cleanChips, sensorNodes, railLog } from '#lib/data/datasets.ts';
 import {
 	assign,
 	createRng,
@@ -28,9 +28,9 @@ import {
 } from './index.ts';
 
 // The same rows and split as scripts/sklearn_reference.py.
-const rows = cleanPrints();
-const X = rows.map((r) => [r.layer_height_mm, r.nozzle_temp_c, r.print_speed_mm_s, r.infill_pct]);
-const strength = rows.map((r) => r.strength_mpa);
+const rows = cleanChips();
+const X = rows.map((r) => [r.supply_voltage_v, r.clock_mhz, r.temperature_c, r.activity_pct]);
+const power = rows.map((r) => r.power_mw);
 const fail = rows.map((r) => (r.result === 'Fail' ? 1 : 0));
 const pick = <T>(list: T[], idx: number[]) => idx.map((i) => list[i]);
 const Xtr = pick(X, reference.train);
@@ -72,9 +72,9 @@ describe('data and split', () => {
 });
 
 describe('regression', () => {
-	const model = fitLinear(Xtr, pick(strength, reference.train));
+	const model = fitLinear(Xtr, pick(power, reference.train));
 	const pred = predictLinear(model, Xte);
-	const yte = pick(strength, reference.test);
+	const yte = pick(power, reference.test);
 
 	it('linear regression matches the weights and scores', () => {
 		model.weights.forEach((w, j) => close(w, reference.linear.weights[j]));
@@ -88,7 +88,7 @@ describe('regression', () => {
 	it('polynomial fit matches numpy.polyfit', () => {
 		const poly = fitPoly(
 			Xtr.map((r) => r[3]),
-			pick(strength, reference.train),
+			pick(power, reference.train),
 			reference.poly.degree
 		);
 		predictPoly(
@@ -98,18 +98,18 @@ describe('regression', () => {
 	});
 
 	it('a regression tree is about as good as scikit-learn', () => {
-		const tree = fitTree(Xtr, pick(strength, reference.train), { task: 'regression', maxDepth: 4 });
+		const tree = fitTree(Xtr, pick(power, reference.train), { task: 'regression', maxDepth: 4 });
 		expect(treeDepth(tree)).toBeLessThanOrEqual(4);
 		close(metrics.mae(yte, predictTree(tree, Xte)), reference.treeRegressor.mae, 0.05);
 	});
 
 	it('a regression forest beats a single deep tree', () => {
-		const forest = fitForest(Xtr, pick(strength, reference.train), {
+		const forest = fitForest(Xtr, pick(power, reference.train), {
 			task: 'regression',
 			trees: 30,
 			seed: 1
 		});
-		const deep = fitTree(Xtr, pick(strength, reference.train), { task: 'regression' });
+		const deep = fitTree(Xtr, pick(power, reference.train), { task: 'regression' });
 		expect(metrics.mae(yte, predictForest(forest, Xte))).toBeLessThan(
 			metrics.mae(yte, predictTree(deep, Xte))
 		);
@@ -156,7 +156,7 @@ describe('classification', () => {
 });
 
 describe('unsupervised', () => {
-	const J = printJobs.map((j) => [j.layer_height_mm, j.print_speed_mm_s]);
+	const J = sensorNodes.map((j) => [j.wakeups_per_hour, j.avg_current_ma]);
 	const { X: Js } = standardise(J);
 
 	it('K-means gives exactly the same groups from the same start', () => {
@@ -180,14 +180,14 @@ describe('unsupervised', () => {
 		expect(zScoreFlags([5, 5, 5], 1)).toEqual([false, false, false]);
 	});
 
-	it('Isolation Forest scores faults in the nozzle log higher than normal readings', () => {
-		const temps = nozzleLog.map((r) => [r.nozzle_temp_c]);
-		const scores = fitIsolationForest(temps, { seed: 1 }).scores(temps);
+	it('Isolation Forest scores faults in the supply voltage log higher than normal readings', () => {
+		const volts = railLog.map((r) => [r.rail_voltage_v]);
+		const scores = fitIsolationForest(volts, { seed: 1 }).scores(volts);
 		const avg = (keep: (f: string) => boolean) => {
-			const s = scores.filter((_, i) => keep(nozzleLog[i].fault));
+			const s = scores.filter((_, i) => keep(railLog[i].fault));
 			return s.reduce((a, b) => a + b, 0) / s.length;
 		};
-		expect(avg((f) => f === 'thermal_runaway')).toBeGreaterThan(avg((f) => f === 'none') + 0.05);
+		expect(avg((f) => f === 'regulator_drift')).toBeGreaterThan(avg((f) => f === 'none') + 0.05);
 		expect(scores.every((s) => s > 0 && s < 1)).toBe(true);
 	});
 });

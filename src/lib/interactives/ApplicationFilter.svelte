@@ -5,21 +5,26 @@
 	import ScanFace from '@lucide/svelte/icons/scan-face';
 	import Users from '@lucide/svelte/icons/users';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
-	import Stethoscope from '@lucide/svelte/icons/stethoscope';
 	import Route from '@lucide/svelte/icons/route';
-	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
-	import Dumbbell from '@lucide/svelte/icons/dumbbell';
+	import Bot from '@lucide/svelte/icons/bot';
+	import Gauge from '@lucide/svelte/icons/gauge';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import ScanSearch from '@lucide/svelte/icons/scan-search';
-	import Thermometer from '@lucide/svelte/icons/thermometer';
-	import Timer from '@lucide/svelte/icons/timer';
-	import Boxes from '@lucide/svelte/icons/boxes';
-	import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
+	import Microchip from '@lucide/svelte/icons/microchip';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import Code from '@lucide/svelte/icons/code';
+	import Cog from '@lucide/svelte/icons/cog';
+	import BatteryCharging from '@lucide/svelte/icons/battery-charging';
+	import Wifi from '@lucide/svelte/icons/wifi';
+	import Car from '@lucide/svelte/icons/car';
+	import Radio from '@lucide/svelte/icons/radio';
+	import Zap from '@lucide/svelte/icons/zap';
 	import { applications, typeNames, type AppType } from '#lib/content/applications.ts';
 	import TaskTag from '#lib/components/ui/TaskTag.svelte';
 	import { motionAllowed } from '#lib/client/settings.svelte.ts';
 
 	/**
-	 * Where ML is used, in everyday life and in 3D printing (deck slide 30). Filter buttons show one
+	 * Where ML is used: in everyday life, in chip design and in cyber-physical systems. Filter buttons show one
 	 * type of task. Where the browser supports element-scoped view transitions, the cards slide
 	 * into place; elsewhere the list simply updates.
 	 */
@@ -33,19 +38,25 @@
 		'face-unlock': ScanFace,
 		recommendations: Users,
 		fraud: CreditCard,
-		screening: Stethoscope,
 		'travel-time': Route,
-		parameters: SlidersHorizontal,
-		properties: Dumbbell,
-		defects: ScanSearch,
-		'sensor-anomalies': Thermometer,
-		'time-cost': Timer,
-		'job-groups': Boxes,
-		generative: WandSparkles
+		assistants: Bot,
+		'power-timing': Gauge,
+		hotspots: LayoutGrid,
+		'wafer-maps': ScanSearch,
+		'test-outliers': Microchip,
+		'design-tuning': SlidersHorizontal,
+		'code-generation': Code,
+		'predictive-maintenance': Cog,
+		battery: BatteryCharging,
+		'device-groups': Wifi,
+		'driver-assist': Car,
+		'signal-classification': Radio,
+		'smart-grid': Zap
 	};
 	const groups = [
 		{ id: 'everyday', title: 'In everyday life' },
-		{ id: 'printing', title: 'In 3D printing' }
+		{ id: 'chips', title: 'In chip design and test' },
+		{ id: 'systems', title: 'In cyber-physical and embedded systems' }
 	] as const;
 
 	const id = $props.id();

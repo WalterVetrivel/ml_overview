@@ -31,7 +31,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 ROOT = Path(__file__).resolve().parent.parent
-FEATURES = ["layer_height_mm", "nozzle_temp_c", "print_speed_mm_s", "infill_pct"]
+FEATURES = ["supply_voltage_v", "clock_mhz", "temperature_c", "activity_pct"]
 
 
 def read_csv(name):
@@ -39,10 +39,10 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
-def clean_prints():
-    """Same rule as cleanPrints() in src/lib/data/datasets.ts: drop gaps, then exact repeats."""
+def clean_chips():
+    """Same rule as cleanChips() in src/lib/data/datasets.ts: drop gaps, then exact repeats."""
     seen, out = set(), []
-    for row in read_csv("prints.csv"):
+    for row in read_csv("chips.csv"):
         if any(v.strip() == "" for v in row.values()):
             continue
         key = tuple(row.values())
@@ -53,9 +53,9 @@ def clean_prints():
     return out
 
 
-rows = clean_prints()
+rows = clean_chips()
 X = np.array([[float(r[f]) for f in FEATURES] for r in rows])
-strength = np.array([float(r["strength_mpa"]) for r in rows])
+power = np.array([float(r["power_mw"]) for r in rows])
 fail = np.array([1 if r["result"] == "Fail" else 0 for r in rows])
 
 rng = np.random.default_rng(42)
@@ -66,15 +66,15 @@ Xtr, Xte = X[train_idx], X[test_idx]
 
 ref = {"sklearn": sklearn.__version__, "rows": len(rows), "train": train_idx, "test": test_idx}
 
-# Linear regression: strength from the four settings.
-lin = LinearRegression().fit(Xtr, strength[train_idx])
+# Linear regression: power from the four settings.
+lin = LinearRegression().fit(Xtr, power[train_idx])
 pred = lin.predict(Xte)
 ref["linear"] = {
     "weights": lin.coef_.tolist(),
     "bias": float(lin.intercept_),
-    "mae": mean_absolute_error(strength[test_idx], pred),
-    "mse": mean_squared_error(strength[test_idx], pred),
-    "r2": r2_score(strength[test_idx], pred),
+    "mae": mean_absolute_error(power[test_idx], pred),
+    "mse": mean_squared_error(power[test_idx], pred),
+    "r2": r2_score(power[test_idx], pred),
 }
 
 # Scaled features for the models that need them.
@@ -100,20 +100,20 @@ ref["logistic"] = {
 # Decision trees.
 clf = DecisionTreeClassifier(max_depth=3, random_state=0).fit(Xtr, fail[train_idx])
 ref["treeClassifier"] = {"accuracy": accuracy_score(yt, clf.predict(Xte)), "depth": clf.get_depth()}
-reg = DecisionTreeRegressor(max_depth=4, random_state=0).fit(Xtr, strength[train_idx])
-ref["treeRegressor"] = {"mae": mean_absolute_error(strength[test_idx], reg.predict(Xte))}
+reg = DecisionTreeRegressor(max_depth=4, random_state=0).fit(Xtr, power[train_idx])
+ref["treeRegressor"] = {"mae": mean_absolute_error(power[test_idx], reg.predict(Xte))}
 
 # K-nearest neighbours on scaled features.
 knn = KNeighborsClassifier(n_neighbors=5).fit(Str, fail[train_idx])
 ref["knn"] = {"predictions": knn.predict(Ste).tolist()}
 
-# Polynomial fit: strength from infill, degree 3.
-coefs = np.polyfit(Xtr[:, 3], strength[train_idx], 3)
+# Polynomial fit: power from activity, degree 3.
+coefs = np.polyfit(Xtr[:, 3], power[train_idx], 3)
 ref["poly"] = {"degree": 3, "predictions": np.polyval(coefs, Xte[:, 3]).tolist()}
 
-# K-means on print jobs (layer height, speed), scaled, with fixed starting centres.
-jobs = read_csv("print_jobs.csv")
-J = np.array([[float(j["layer_height_mm"]), float(j["print_speed_mm_s"])] for j in jobs])
+# K-means on sensor nodes (wake-ups, current), scaled, with fixed starting centres.
+jobs = read_csv("sensor_nodes.csv")
+J = np.array([[float(j["wakeups_per_hour"]), float(j["avg_current_ma"])] for j in jobs])
 Js = StandardScaler().fit_transform(J)
 init = Js[[0, 60, 120]]
 km = KMeans(n_clusters=3, init=init, n_init=1, algorithm="lloyd").fit(Js)

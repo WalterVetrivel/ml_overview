@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 	await page.waitForLoadState('networkidle');
 });
 
-test.describe('Clean the print log', () => {
+test.describe('Clean the chip test log', () => {
 	test('each step fixes one problem and Start again restores the log', async ({ page }) => {
 		const section = page.locator('#cleaning');
 		const rows = section.locator('tbody tr');
@@ -21,8 +21,8 @@ test.describe('Clean the print log', () => {
 		await expect(rows).toHaveCount(9);
 
 		await section.getByRole('button', { name: /Fix units/ }).click();
-		await expect(section.getByRole('cell', { name: '229', exact: true })).toBeVisible();
-		await expect(section.getByRole('cell', { name: '444', exact: true })).toHaveCount(0);
+		await expect(section.getByRole('cell', { name: '0.98', exact: true })).toBeVisible();
+		await expect(section.getByRole('cell', { name: '980', exact: true })).toHaveCount(0);
 
 		const impossible = section.getByRole('button', { name: /Remove impossible values/ });
 		await impossible.click();
@@ -55,18 +55,18 @@ test.describe('Feature and label picker', () => {
 		await expect(verdict).toContainText('Clustering');
 	});
 
-	test('the prints table can become a classification task', async ({ page }) => {
+	test('the chips table can become a classification task', async ({ page }) => {
 		const section = page.locator('#features-labels');
-		await section.getByRole('tab', { name: '3D prints' }).click();
-		const panel = section.getByRole('tabpanel', { name: '3D prints' });
+		await section.getByRole('tab', { name: 'Chip tests' }).click();
+		const panel = section.getByRole('tabpanel', { name: 'Chip tests' });
 		const result = panel.getByRole('button', { name: /Result/ });
 		// Not used → feature → label.
 		await result.click();
 		await result.click();
 		await expect(result).toContainText('Label');
 		await expect(panel.getByRole('status')).toContainText('Classification');
-		// Strength was the label; it is now not used.
-		await expect(panel.getByRole('button', { name: /Strength/ })).toContainText('Not used');
+		// Power was the label; it is now not used.
+		await expect(panel.getByRole('button', { name: /Power/ })).toContainText('Not used');
 	});
 });
 
@@ -84,14 +84,14 @@ test.describe('Survivor plane', () => {
 test.describe('Split grid', () => {
 	test('the slider changes the counts and Shuffle re-deals', async ({ page }) => {
 		const section = page.locator('#splitting');
-		await expect(section.getByText('Test set: 20 prints')).toBeVisible();
+		await expect(section.getByText('Test set: 20 chips')).toBeVisible();
 		await expect(section.locator('.square.test')).toHaveCount(20);
 
 		const slider = section.getByRole('slider', { name: /Test share/ });
 		await slider.focus();
 		await page.keyboard.press('ArrowRight');
 		await page.keyboard.press('ArrowRight');
-		await expect(section.getByText('Test set: 30 prints')).toBeVisible();
+		await expect(section.getByText('Test set: 30 chips')).toBeVisible();
 		await expect(section.locator('.square.test')).toHaveCount(30);
 
 		const before = await section

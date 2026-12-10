@@ -4,157 +4,157 @@
 	import Toast from '#lib/components/ui/Toast.svelte';
 
 	/**
-	 * "Clean the print log". Twelve print records with four problems: an empty
-	 * row, two repeated rows, a temperature typed in °F and an impossible infill value. Each button
+	 * "Clean the chip test log". Twelve chip records with four problems: an empty
+	 * row, two repeated rows, a voltage typed in mV and an impossible activity value. Each button
 	 * fixes one problem. Rows that change flash first, then leave or update.
 	 */
 	type Row = {
 		key: string;
 		id: string;
-		layer: number | null;
+		volts: number | null;
+		clock: number | null;
 		temp: number | null;
-		speed: number | null;
-		infill: number | null;
-		strength: number | null;
+		activity: number | null;
+		power: number | null;
 		result: 'Pass' | 'Fail' | null;
 	};
 	type StepId = 'empty' | 'repeats' | 'units' | 'impossible';
 
-	// Based on the first rows of data/prints.csv, with the problems added on purpose.
+	// Based on the first rows of data/chips.csv, with the problems added on purpose.
 	const messy: Row[] = [
 		{
 			key: 'a',
-			id: 'P001',
-			layer: 0.25,
-			temp: 221,
-			speed: 30,
-			infill: 80,
-			strength: 44.3,
+			id: 'C001',
+			volts: 1.11,
+			clock: 650,
+			temp: 25,
+			activity: 55,
+			power: 907.9,
 			result: 'Pass'
 		},
 		{
 			key: 'b',
-			id: 'P002',
-			layer: 0.19,
-			temp: 444,
-			speed: 33,
-			infill: 50,
-			strength: 37.2,
+			id: 'C002',
+			volts: 980,
+			clock: 750,
+			temp: 28,
+			activity: 35,
+			power: 557.1,
 			result: 'Pass'
 		},
 		{
 			key: 'c',
-			id: 'P003',
-			layer: 0.27,
-			temp: 227,
-			speed: 47,
-			infill: 90,
-			strength: 39.5,
+			id: 'C003',
+			volts: 1.14,
+			clock: 750,
+			temp: 42,
+			activity: 60,
+			power: 1105.8,
 			result: 'Pass'
 		},
 		{
 			key: 'd',
-			id: 'P004',
-			layer: 0.24,
-			temp: 196,
-			speed: 101,
-			infill: 70,
-			strength: 18.6,
+			id: 'C004',
+			volts: 1.08,
+			clock: 300,
+			temp: 96,
+			activity: 50,
+			power: 483.7,
 			result: 'Pass'
 		},
 		{
 			key: 'e',
-			id: 'P005',
-			layer: null,
+			id: 'C005',
+			volts: null,
+			clock: null,
 			temp: null,
-			speed: null,
-			infill: null,
-			strength: null,
+			activity: null,
+			power: null,
 			result: null
 		},
 		{
 			key: 'f',
-			id: 'P006',
-			layer: 0.3,
-			temp: 217,
-			speed: 87,
-			infill: 85,
-			strength: 44.7,
+			id: 'C006',
+			volts: 1.19,
+			clock: 600,
+			temp: 82,
+			activity: 55,
+			power: 1117.3,
 			result: 'Pass'
 		},
 		{
 			key: 'g',
-			id: 'P006',
-			layer: 0.3,
-			temp: 217,
-			speed: 87,
-			infill: 85,
-			strength: 44.7,
+			id: 'C006',
+			volts: 1.19,
+			clock: 600,
+			temp: 82,
+			activity: 55,
+			power: 1117.3,
 			result: 'Pass'
 		},
 		{
 			key: 'h',
-			id: 'P007',
-			layer: 0.25,
-			temp: 206,
-			speed: 63,
-			infill: 50,
-			strength: 35,
+			id: 'C007',
+			volts: 1.1,
+			clock: 400,
+			temp: 58,
+			activity: 35,
+			power: 388.6,
 			result: 'Pass'
 		},
 		{
 			key: 'i',
-			id: 'P008',
-			layer: 0.26,
-			temp: 216,
-			speed: 44,
-			infill: 170,
-			strength: 42.8,
+			id: 'C008',
+			volts: 1.11,
+			clock: 550,
+			temp: 39,
+			activity: 150,
+			power: 669.5,
 			result: 'Pass'
 		},
 		{
 			key: 'j',
-			id: 'P009',
-			layer: 0.13,
-			temp: 239,
-			speed: 60,
-			infill: 30,
-			strength: 21.8,
+			id: 'C009',
+			volts: 0.85,
+			clock: 900,
+			temp: 55,
+			activity: 25,
+			power: 353.2,
 			result: 'Fail'
 		},
 		{
 			key: 'k',
-			id: 'P009',
-			layer: 0.13,
-			temp: 239,
-			speed: 60,
-			infill: 30,
-			strength: 21.8,
+			id: 'C009',
+			volts: 0.85,
+			clock: 900,
+			temp: 55,
+			activity: 25,
+			power: 353.2,
 			result: 'Fail'
 		},
 		{
 			key: 'l',
-			id: 'P011',
-			layer: 0.17,
-			temp: 232,
-			speed: 92,
-			infill: 60,
-			strength: 34.5,
+			id: 'C011',
+			volts: 0.95,
+			clock: 800,
+			temp: 87,
+			activity: 40,
+			power: 711.3,
 			result: 'Fail'
 		}
 	];
 
 	const columns = [
-		{ key: 'id', label: 'Print' },
-		{ key: 'layer', label: 'Layer height (mm)' },
-		{ key: 'temp', label: 'Nozzle temp. (°C)' },
-		{ key: 'speed', label: 'Speed (mm/s)' },
-		{ key: 'infill', label: 'Infill (%)' },
-		{ key: 'strength', label: 'Strength (MPa)' },
+		{ key: 'id', label: 'Chip' },
+		{ key: 'volts', label: 'Voltage (V)' },
+		{ key: 'clock', label: 'Clock (MHz)' },
+		{ key: 'temp', label: 'Temp. (°C)' },
+		{ key: 'activity', label: 'Activity (%)' },
+		{ key: 'power', label: 'Power (mW)' },
 		{ key: 'result', label: 'Result' }
 	] as const;
 
-	const values = (r: Row) => [r.layer, r.temp, r.speed, r.infill, r.strength, r.result];
+	const values = (r: Row) => [r.volts, r.clock, r.temp, r.activity, r.power, r.result];
 	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 	/** Each step: which rows it touches, and what it does to the table. */
@@ -189,30 +189,30 @@
 			},
 			apply: (rows, keys) => rows.filter((r) => !keys.includes(r.key)),
 			note: (n) =>
-				`Removed ${plural(n, 'repeated row')}. Repeats make some prints count twice and skew the model.`
+				`Removed ${plural(n, 'repeated row')}. Repeats make some chips count twice and skew the model.`
 		},
 		{
 			id: 'units',
 			label: 'Fix units',
-			// No FDM nozzle runs above 300 °C, so a value like 444 was typed in °F.
-			find: (rows) => rows.filter((r) => r.temp !== null && r.temp > 300).map((r) => r.key),
+			// No chip core runs above 5 V, so a value like 980 was typed in millivolts.
+			find: (rows) => rows.filter((r) => r.volts !== null && r.volts > 5).map((r) => r.key),
 			apply: (rows, keys) =>
 				rows.map((r) =>
-					keys.includes(r.key) && r.temp !== null
-						? { ...r, temp: Math.round(((r.temp - 32) * 5) / 9) }
-						: r
+					keys.includes(r.key) && r.volts !== null ? { ...r, volts: r.volts / 1000 } : r
 				),
 			note: (n) =>
-				`Changed ${plural(n, 'temperature')} from °F to °C: 444 °F is 229 °C. Mixed units make the same setting look like two different ones.`
+				`Changed ${plural(n, 'voltage')} from mV to V: 980 mV is 0.98 V. Mixed units make the same setting look like two different ones.`
 		},
 		{
 			id: 'impossible',
 			label: 'Remove impossible values',
 			find: (rows) =>
-				rows.filter((r) => r.infill !== null && (r.infill < 0 || r.infill > 100)).map((r) => r.key),
+				rows
+					.filter((r) => r.activity !== null && (r.activity < 0 || r.activity > 100))
+					.map((r) => r.key),
 			apply: (rows, keys) => rows.filter((r) => !keys.includes(r.key)),
 			note: (n) =>
-				`Removed ${plural(n, 'row')} with an infill above 100 %, which cannot happen. It was probably a typing error.`
+				`Removed ${plural(n, 'row')} with an activity above 100 %, which cannot happen. It was probably a typing error.`
 		}
 	];
 
@@ -283,7 +283,7 @@
 	<div class="table-wrap glass" role="region" aria-labelledby="{id}-caption" tabindex="0">
 		<table>
 			<caption id="{id}-caption">
-				Print log ({plural(rows.length, 'row')}). Try the steps in any order.
+				Chip test log ({plural(rows.length, 'row')}). Try the steps in any order.
 			</caption>
 			<thead>
 				<tr>

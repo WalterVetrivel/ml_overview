@@ -4,7 +4,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { mdsvex } from 'mdsvex';
 import { announcerStyleHash, settingsScriptHash } from './scripts/csp.ts';
 
-// The site is served from https://waltervetrivel.github.io/ml_for_3d_printing/.
+// The site is served from https://waltervetrivel.github.io/ml_overview/.
 // In CI, actions/configure-pages provides BASE_PATH; locally it is empty.
 const base = process.env.BASE_PATH ?? '';
 

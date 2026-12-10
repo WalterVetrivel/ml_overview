@@ -82,14 +82,14 @@ test.describe('Applications', () => {
 	test('filters show one type and announce the count', async ({ page }) => {
 		const section = page.locator('#applications');
 		const status = section.getByRole('status');
-		await expect(status).toHaveText('Showing all 13 examples.');
+		await expect(status).toHaveText('Showing all 18 examples.');
 		const regression = section.getByRole('button', { name: 'Regression', exact: true });
 		await regression.click();
 		await expect(regression).toHaveAttribute('aria-pressed', 'true');
-		await expect(status).toHaveText('Showing 4 of 13 examples: Regression.');
-		await expect(section.locator('li.card')).toHaveCount(4);
+		await expect(status).toHaveText('Showing 5 of 18 examples: Regression.');
+		await expect(section.locator('li.card')).toHaveCount(5);
 		await section.getByRole('button', { name: 'All', exact: true }).click();
-		await expect(section.locator('li.card')).toHaveCount(13);
+		await expect(section.locator('li.card')).toHaveCount(18);
 	});
 });
 
@@ -111,7 +111,8 @@ test.describe('Home', () => {
 		await expect(paths.getByRole('link')).toHaveText([
 			'1. What is ML?',
 			'2. Data for ML',
-			'3. Training ML models'
+			'3. Training ML models',
+			'4. Evaluate and explain'
 		]);
 		await page.getByRole('link', { name: 'Start learning' }).click();
 		await expect(page).toHaveURL(/what-is-ml\/$/);

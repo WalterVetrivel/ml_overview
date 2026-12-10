@@ -19,7 +19,7 @@
 	import KeyPoints from '#lib/components/ui/KeyPoints.svelte';
 	import ConfusionMatrix from '#lib/components/charts/ConfusionMatrix.svelte';
 	import FitTheLine from '#lib/interactives/FitTheLine.svelte';
-	import ClassifyAPrint from '#lib/interactives/ClassifyAPrint.svelte';
+	import ClassifyAChip from '#lib/interactives/ClassifyAChip.svelte';
 	import KMeansStepper from '#lib/interactives/KMeansStepper.svelte';
 	import AnomalySlider from '#lib/interactives/AnomalySlider.svelte';
 	import FitDegree from '#lib/interactives/FitDegree.svelte';
@@ -52,7 +52,7 @@
 	<Section id="how-models-learn" title="How a model learns">
 		<p>
 			Every <Term id="supervised-learning" text="supervised" /> model follows the same three steps. The
-			examples below use a simulated print log.
+			examples below use a simulated chip test log.
 		</p>
 		<ol class="strip grid-3">
 			<li>
@@ -75,14 +75,15 @@
 
 	<Section id="regression" title="Regression">
 		<p>
-			<Term id="regression" text="Regression" /> predicts a number, such as the strength of a part. With
+			<Term id="regression" text="Regression" /> predicts a number, such as the power a chip uses. With
 			one feature we can draw it: the line is the model. Try to fit the line yourself, then let the model
 			find the best line.
 		</p>
 		<FitTheLine />
 		<p>
-			Real models use all the features, not only infill. Other regression tasks in 3D printing:
-			surface roughness, print time and material cost. Outside printing: house prices.
+			Real models use all the features, not only activity. Other regression tasks in engineering:
+			path delay, battery charge left and tomorrow's electricity demand. Outside engineering: house
+			prices.
 		</p>
 		<h3>Measuring a regression model</h3>
 		<p>
@@ -141,10 +142,10 @@
 	<Section id="classification" title="Classification">
 		<p>
 			<Term id="classification" text="Classification" /> predicts a category, such as pass or fail. The
-			model below is a logistic regression. It learns a <Term id="decision-boundary" />: prints on
+			model below is a logistic regression. It learns a <Term id="decision-boundary" />: chips on
 			one side are predicted to pass, on the other side to fail.
 		</p>
-		<ClassifyAPrint />
+		<ClassifyAChip />
 		<h3>Why recall matters when a miss is costly</h3>
 		<p>
 			A <Term id="confusion-matrix" /> counts right and wrong answers. Here is an illustrative screening
@@ -162,7 +163,8 @@
 			<p>
 				Accuracy is 87 %, which sounds good, yet 5 of the 20 patients were missed. When a miss is
 				costly, watch <Term id="recall" />. When false alarms are costly, watch
-				<Term id="precision" />. For prints, a missed failure wastes hours, so recall matters most.
+				<Term id="precision" />. For chip testing, a missed failure means a faulty chip ships to a
+				customer, so recall matters most.
 			</p>
 		</Callout>
 	</Section>
@@ -170,12 +172,12 @@
 	<Section id="clustering" title="Clustering">
 		<p>
 			<Term id="clustering" text="Clustering" /> groups similar items when there are no labels. K-means
-			is the most common method. Watch it group print jobs step by step.
+			is the most common method. Watch it group wireless sensor nodes step by step.
 		</p>
 		<KMeansStepper />
 		<p>
-			Nobody told the model which jobs are drafts. It found the groups itself; people then give them
-			names.
+			Nobody told the model which nodes are cameras. It found the groups itself; people then give
+			them names.
 		</p>
 	</Section>
 

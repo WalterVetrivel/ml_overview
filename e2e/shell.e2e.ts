@@ -198,7 +198,7 @@ test.describe('components', () => {
 
 	test('a quiz answer is checked and remembered', async ({ page }) => {
 		await page.goto('styleguide/');
-		const quiz = page.getByRole('form', { name: /tensile strength/ });
+		const quiz = page.getByRole('form', { name: /power a chip uses/ });
 		await quiz.getByRole('radio', { name: 'Classification' }).check();
 		await quiz.getByRole('button', { name: 'Check answer' }).click();
 		await expect(quiz.getByRole('status')).toContainText('Not quite.');
@@ -213,9 +213,9 @@ test.describe('components', () => {
 	test('the slider shows its value with the unit', async ({ page, isMobile }) => {
 		test.skip(isMobile, 'Keyboard check');
 		await page.goto('styleguide/');
-		const slider = page.locator('#controls').getByRole('slider', { name: 'Nozzle temperature' });
+		const slider = page.locator('#controls').getByRole('slider', { name: 'Supply voltage' });
 		await slider.focus();
 		await page.keyboard.press('ArrowRight');
-		await expect(slider).toHaveAttribute('aria-valuetext', '211 °C');
+		await expect(slider).toHaveAttribute('aria-valuetext', '1.01 V');
 	});
 });

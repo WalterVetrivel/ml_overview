@@ -1,5 +1,5 @@
 /*
- * Design tokens. Colours come from the FDP slide deck. Every colour token is a light-dark()
+ * Design tokens. Colours come from the KIOT logo and the slide decks. Every colour token is a light-dark()
  * pair, so it follows the page colour scheme: the system setting by default, or the choice
  * saved in Display settings (see app.html and settings.svelte.ts).
  */
