@@ -162,7 +162,7 @@
 				icon={FolderOpen}
 				iconTone="sky"
 			>
-				<p>The lab notebooks, a glossary and further reading.</p>
+				<p>The slides, the lab notebooks, a glossary and further reading.</p>
 			</GlassCard>
 			<GlassCard title={about.title} href={pageHref(about.path)} icon={User} iconTone="purple">
 				<p>Who made this site, and how and why it was built.</p>
